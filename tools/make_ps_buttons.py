@@ -34,6 +34,8 @@ EXTRA = {
     ("screens/jamprofile/jamprofile.ast", 76): ("components/jamnet/roadtripfeed.ast", 12),
     ("components/online/userteam.ast", 24): (CONTROLS, 12),
     ("screens/online/generic/leaderboards.ast", 43): (CONTROLS, 12),
+    # The X of "FILTER" on that screen: the square the same screen carries.
+    ("screens/online/generic/leaderboards.ast", 39): ("screens/online/generic/leaderboards.ast", 37),
 }
 
 # The bottom help bar keeps the game's own file: each Xbox picture (entries 2..34) has its
