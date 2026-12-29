@@ -1,0 +1,23 @@
+# game files, mods and anything generated from them: never commit
+*.xex
+*.ast
+*.db
+*.dds
+*.png
+*.jpg
+*.viv
+*.big
+*.bin
+*.elf
+*.prx
+*.pkg
+*.zip
+openjam_online.ini
+*.log
+data/
+mods/
+saves/
+dlc_textures/
+PPSA99101/
+out/
+__pycache__/
