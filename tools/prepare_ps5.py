@@ -2,6 +2,8 @@
 
 usage: py prepare_ps5.py <app folder> <game folder> <output folder> [--no-mods]
 
+Needs Python 3 and Pillow (py -m pip install pillow).
+
 <app folder>    PPSA99101 as downloaded (eboot.bin, sce_sys, sce_module)
 <game folder>   your PC install of OpenJam Online 3.0, with your own game and any mods
 <output folder> a new folder; upload it to /data/homebrew on the console
@@ -13,6 +15,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import ast_textures
 
 HERE = Path(__file__).resolve().parent
 NAME = "PPSA99101"
@@ -36,13 +40,29 @@ def unlock_legends(root):
         path.write_bytes(b"".join(lines))
 
 
+def broken_entries(path):
+    """Entries whose "compressed" flag does not match their data: the game cannot load those."""
+    archive = ast_textures.Ast(str(path))
+    bad = []
+    for index, entry in enumerate(archive.entries):
+        archive.f.seek(entry["offset"])
+        if bool(entry["flags"] & 1) != (archive.f.read(1) == b"\x78"):
+            bad.append(index)
+    return bad
+
+
 def playstation_menus(source, dest):
-    """Controls screen, tabs and help bar for one game root. True when it was done."""
+    """PlayStation buttons for one game root. True when it was done."""
     if not (source / BOUNCE / "screens/extras/controls.ast").is_file():
         return False
-    done = subprocess.run([sys.executable, str(HERE / "make_ps_controls.py"),
-                           str(source / BOUNCE), str(dest / BOUNCE)])
-    return done.returncode == 0
+    for command in ([HERE / "make_ps_controls.py", source / BOUNCE, dest / BOUNCE],
+                    [HERE / "make_ps_art.py", source, dest, dest / BOUNCE]):
+        if subprocess.run([sys.executable] + [str(c) for c in command]).returncode != 0:
+            return False
+    for path in (dest / BOUNCE).rglob("*.ast"):
+        if broken_entries(path):
+            sys.exit(f"{path}: damaged while being rewritten, do not upload this folder")
+    return True
 
 
 def main():

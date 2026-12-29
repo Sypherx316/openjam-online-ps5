@@ -100,13 +100,9 @@ void on_terminate() {
 
 extern "C" int sceSystemServiceHideSplashScreen(void);
 
-// While the port is being brought up: tells a program that hangs from one that was ended.
 void* heartbeat(void*) {
   for (unsigned seconds = 2;; seconds += 2) {
     sleep(2);
-    char line[48];
-    snprintf(line, sizeof(line), "boot: alive %us\n", seconds);
-    say(line);
     // With pic0/pic1 installed the console covers the game until the program says to remove them.
     if (seconds <= 6) {
       sceSystemServiceHideSplashScreen();
@@ -407,101 +403,6 @@ ssize_t __wrap_readlink(const char* path, char* buffer, size_t size) {
 
 }  // extern "C"
 
-// Bring-up: the game did not reach the server (28-dic). Every network step, with its error.
-namespace {
-void net_say(const char* what, int fd, long result, const sockaddr* address) {
-  static int lines;
-  const int saved = errno;
-  if (__atomic_add_fetch(&lines, 1, __ATOMIC_RELAXED) <= 400) {
-    char line[160];
-    unsigned char ip[4] = {};
-    unsigned port = 0, family = 0;
-    if (address) {
-      const auto* in = reinterpret_cast<const sockaddr_in*>(address);
-      memcpy(ip, &in->sin_addr, 4);
-      port = ntohs(in->sin_port);
-      family = in->sin_family;
-    }
-    snprintf(line, sizeof(line), "net: %s fd %d -> %ld errno %d af %u %u.%u.%u.%u:%u\n", what, fd,
-             result, result < 0 ? saved : 0, family, ip[0], ip[1], ip[2], ip[3], port);
-    say(line);
-  }
-  errno = saved;
-}
-}  // namespace
-
-extern "C" {
-int __real_socket(int, int, int);
-int __real_connect(int, const sockaddr*, socklen_t);
-int __real_bind(int, const sockaddr*, socklen_t);
-ssize_t __real_send(int, const void*, size_t, int);
-ssize_t __real_sendto(int, const void*, size_t, int, const sockaddr*, socklen_t);
-ssize_t __real_recv(int, void*, size_t, int);
-ssize_t __real_recvfrom(int, void*, size_t, int, sockaddr*, socklen_t*);
-int __real_getsockopt(int, int, int, void*, socklen_t*);
-int __real_setsockopt(int, int, int, const void*, socklen_t);
-
-int __wrap_socket(int family, int type, int protocol) {
-  const int result = __real_socket(family, type, protocol);
-  char what[48];
-  snprintf(what, sizeof(what), "socket(%d,%d,%d)", family, type, protocol);
-  net_say(what, result, result, nullptr);
-  return result;
-}
-int __wrap_connect(int fd, const sockaddr* name, socklen_t length) {
-  const int result = __real_connect(fd, name, length);
-  net_say("connect", fd, result, name);
-  return result;
-}
-int __wrap_bind(int fd, const sockaddr* name, socklen_t length) {
-  const int result = __real_bind(fd, name, length);
-  net_say("bind", fd, result, name);
-  return result;
-}
-ssize_t __wrap_send(int fd, const void* data, size_t size, int flags) {
-  const ssize_t result = __real_send(fd, data, size, flags);
-  net_say("send", fd, result, nullptr);
-  return result;
-}
-ssize_t __wrap_sendto(int fd, const void* data, size_t size, int flags, const sockaddr* to,
-                      socklen_t length) {
-  const ssize_t result = __real_sendto(fd, data, size, flags, to, length);
-  net_say("sendto", fd, result, to);
-  return result;
-}
-ssize_t __wrap_recv(int fd, void* data, size_t size, int flags) {
-  const ssize_t result = __real_recv(fd, data, size, flags);
-  if (result >= 0 || errno != EAGAIN) {
-    net_say("recv", fd, result, nullptr);
-  }
-  return result;
-}
-ssize_t __wrap_recvfrom(int fd, void* data, size_t size, int flags, sockaddr* from,
-                        socklen_t* length) {
-  const ssize_t result = __real_recvfrom(fd, data, size, flags, from, length);
-  if (result >= 0 || errno != EAGAIN) {
-    net_say("recvfrom", fd, result, result >= 0 ? from : nullptr);
-  }
-  return result;
-}
-int __wrap_getsockopt(int fd, int level, int name, void* value, socklen_t* length) {
-  const int result = __real_getsockopt(fd, level, name, value, length);
-  if (result != 0 || (name == SO_ERROR && value && *static_cast<int*>(value))) {
-    net_say("getsockopt", fd, result != 0 ? result : *static_cast<int*>(value), nullptr);
-  }
-  return result;
-}
-int __wrap_setsockopt(int fd, int level, int name, const void* value, socklen_t length) {
-  const int result = __real_setsockopt(fd, level, name, value, length);
-  if (result != 0) {
-    char what[48];
-    snprintf(what, sizeof(what), "setsockopt(%d,%d)", level, name);
-    net_say(what, fd, result, nullptr);
-  }
-  return result;
-}
-}
-
 // The engine prepares each game socket with a pipe that wakes its waits, and the game's socket was
 // closed right after being made (28-dic): say what fails, and stand in for a refused pipe.
 extern "C" {
@@ -520,16 +421,10 @@ int __wrap_fcntl(int fd, int command, long argument) {
   if (result == -1 && command == F_SETFL) {
     int on = (argument & O_NONBLOCK) != 0;
     constexpr int kNonBlockingOption = 0x1200;  // SCE_NET_SO_NBIO
-    const bool by_option = __real_setsockopt(fd, SOL_SOCKET, kNonBlockingOption, &on, sizeof(on)) == 0;
+    const bool by_option = setsockopt(fd, SOL_SOCKET, kNonBlockingOption, &on, sizeof(on)) == 0;
     if (by_option || ioctl(fd, FIONBIO, &on) == 0) {
-      net_say(by_option ? "nonblocking by option" : "nonblocking by ioctl", fd, on, nullptr);
       return 0;
     }
-  }
-  if (result == -1) {
-    char what[48];
-    snprintf(what, sizeof(what), "fcntl(%d,0x%lx)", command, argument);
-    net_say(what, fd, result, nullptr);
   }
   return result;
 }
@@ -538,9 +433,8 @@ int __wrap_pipe(int ends[2]) {
   if (__real_pipe(ends) == 0) {
     return 0;
   }
-  net_say("pipe", -1, -1, nullptr);
   // Two ends of one local connection do the same job.
-  const int listener = __real_socket(AF_INET, SOCK_STREAM, 0);
+  const int listener = socket(AF_INET, SOCK_STREAM, 0);
   sockaddr_in address{};
   address.sin_len = sizeof(address);
   address.sin_family = AF_INET;
@@ -549,17 +443,16 @@ int __wrap_pipe(int ends[2]) {
   auto* name = reinterpret_cast<sockaddr*>(&address);
   int writer = -1;
   int reader = -1;
-  if (listener >= 0 && __real_bind(listener, name, length) == 0 && listen(listener, 1) == 0 &&
+  if (listener >= 0 && bind(listener, name, length) == 0 && listen(listener, 1) == 0 &&
       getsockname(listener, name, &length) == 0) {
-    writer = __real_socket(AF_INET, SOCK_STREAM, 0);
-    if (writer >= 0 && __real_connect(writer, name, length) == 0) {
+    writer = socket(AF_INET, SOCK_STREAM, 0);
+    if (writer >= 0 && connect(writer, name, length) == 0) {
       reader = accept(listener, nullptr, nullptr);
     }
   }
   if (listener >= 0) {
     close(listener);
   }
-  net_say("pipe stand-in", reader, reader, name);
   if (reader < 0) {
     if (writer >= 0) {
       close(writer);

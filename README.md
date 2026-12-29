@@ -15,7 +15,7 @@ Tried on one console with firmware 11.60.
 | Game starts and shows picture, at normal speed | Works |
 | Sound | Works |
 | DualSense controller | Works |
-| PlayStation buttons on the Controls screen | Works |
+| PlayStation buttons in menus and online panels (after preparing the folder on a PC) | Works |
 | App background art | Works |
 | Sign in to SERVER OPENJAM, chat | Works |
 | Mod chooser (Y on the main menu), modded players in Choose Teams | Works |
@@ -39,7 +39,7 @@ Tried on one console with firmware 11.60.
 - Server names: the server must be given as a numeric IP address.
 - An automatic installer.
 
-The build still writes diagnostic information to `/data/openjam/boot.log`. Keep that file if something fails.
+The app writes a short log to `/data/openjam/boot.log`. Keep that file if something fails.
 
 ## What is in this repository
 

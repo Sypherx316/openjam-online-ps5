@@ -21,3 +21,4 @@ dlc_textures/
 PPSA99101/
 out/
 __pycache__/
+*.tex

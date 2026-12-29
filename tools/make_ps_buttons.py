@@ -2,13 +2,14 @@
 
 The 360 front-end already carries the PlayStation glyphs (and a controller) next to the Xbox ones.
 Each Xbox texture gets a replacement named after the hash of its pixels, which the port loads from
-<root>/dlc_textures (port-013/src/dds_textures.cpp). No game art is kept in this file.
+<root>/dlc_textures (dds_textures.cpp). No game art is kept in this file.
 
 usage: py make_ps_buttons.py <game folder> <output folder> [controller.png]
 """
 import glob
 import io
 import os
+import struct
 import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageStat
@@ -21,6 +22,26 @@ import dxt5  # noqa: E402
 BOUNCE = "data/xenon/fe/bounce/"
 CONTROLS = "screens/extras/controls.ast"
 HOWTO = "components/extras/howtoplay.ast"
+HELPBAR = "parts/helpbarcallout.ast"
+
+# Variants too different for the match by shape (LB, the small Y, the right stick):
+# (archive, entry) of the Xbox picture -> (archive, entry) of the PlayStation one.
+EXTRA = {
+    (HELPBAR, 12): (CONTROLS, 5),
+    (HELPBAR, 16): (CONTROLS, 12),
+    (HOWTO, 65): ("components/jamnet/roadtripfeed.ast", 12),
+    ("components/jamnet/roadtripfeed.ast", 10): ("components/jamnet/roadtripfeed.ast", 12),
+    ("screens/jamprofile/jamprofile.ast", 76): ("components/jamnet/roadtripfeed.ast", 12),
+    ("components/online/userteam.ast", 24): (CONTROLS, 12),
+    ("screens/online/generic/leaderboards.ast", 43): (CONTROLS, 12),
+}
+
+# The bottom help bar keeps the game's own file: each Xbox picture (entries 2..34) has its
+# PlayStation one 34 entries further on. Entry 0 is the "NEW!" badge.
+EXTRA.update({(HELPBAR, i): (HELPBAR, i + 34) for i in range(2, 35, 2)})
+
+# The pictures the mod list draws itself (<game>/ui/glyph_*.tex), by the pair they stand for.
+UI_GLYPHS = {"a": "A", "b": "B", "x": "X", "y": "Y", "lt": "LT", "dpad": "DPAD"}
 
 # (Xbox glyph, PlayStation glyph) as entry numbers in controls.ast.
 PAIRS = {
@@ -32,7 +53,7 @@ PAIRS = {
 
 
 def port_hash(blob):
-    """The file name the port looks for: HashPixels in port-013/src/dds_textures.cpp.
+    """The file name the port looks for: HashPixels in dds_textures.cpp.
 
     Its starting value is one digit short of the usual FNV-1a one, so ast_textures.pixel_hash
     does not give the same names.
@@ -125,6 +146,22 @@ def main():
     for best, _, key, _, _, image in chosen:
         with open(os.path.join(out, key + ".dds"), "wb") as handle:
             handle.write(dxt5.encode(button(ps[best][2], image)))
+    for xbox_place, ps_place in EXTRA.items():
+        key = by_place[xbox_place]
+        with open(os.path.join(out, key + ".dds"), "wb") as handle:
+            handle.write(dxt5.encode(button(found[by_place[ps_place]][2], found[key][2])))
+    ui = os.path.join(os.path.dirname(os.path.abspath(out)), "ui")
+    os.makedirs(ui, exist_ok=True)
+    for name, pair in UI_GLYPHS.items():
+        original = found[by_place[(CONTROLS, PAIRS[pair][0])]][2]
+        art = ps[pair][2]
+        x0, y0, x1, y1 = original.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+        art = art.crop(art.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+        art.thumbnail((x1 - x0, y1 - y0), Image.LANCZOS)
+        picture = Image.new("RGBA", original.size, (0, 0, 0, 0))
+        picture.alpha_composite(art, (x0 + (x1 - x0 - art.width) // 2, y0 + (y1 - y0 - art.height) // 2))
+        with open(os.path.join(ui, "glyph_" + name + ".tex"), "wb") as handle:
+            handle.write(b"NBTX" + struct.pack("<II", *picture.size) + picture.tobytes())
     # The controller picture: a PNG when given, else the one the game has for PlayStation.
     # The Controls screen and How to Play each carry their own copy, with different pixels.
     if controller:

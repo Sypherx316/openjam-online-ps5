@@ -1,6 +1,6 @@
 # Install (step by step)
 
-You only copy folders and files. No programs to run.
+You only copy folders and files. The one optional program gives you PlayStation button pictures (see the end).
 
 ## Before you start
 
@@ -83,4 +83,5 @@ copying it (Python 3 with Pillow: `py -m pip install pillow`):
 py tools\prepare_ps5.py "C:\path\to\PPSA99101" "C:\path\to\your game" "C:\path\to\output"
 ```
 
-Then copy `output\PPSA99101` to `/data/homebrew`. The result contains game files. **Do not share it.**
+It does the base game and every mod. Then copy `output\PPSA99101` to `/data/homebrew`. If you add or update a
+mod, prepare the folder again. The result contains game files. **Do not share it.**

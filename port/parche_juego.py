@@ -18,7 +18,7 @@ def edit(name, old, new):
     texts[name] = text.replace(old, new)
 
 
-# Chat panel: clicking the left stick mutes and unmutes your own microphone.
+# Chat panel: clicking the left stick (L3) mutes and unmutes your own microphone.
 edit("voice.h", "int NbaVoiceState();\n",
      "int NbaVoiceState();\n// Mute / unmute your own microphone (left stick click in the panel).\n"
      "void NbaVoiceToggleMic();\n")
@@ -44,7 +44,7 @@ edit("friends.cpp", '      Text(dl, fit, NbaTextFont(), 11, right - 94, 25, kQui
       dl->AddCircleFilled(fit.at(ix, 31), 12.0f * fit.s, kRowIdle);
       dl->AddCircle(fit.at(ix, 31), 12.0f * fit.s, kQuiet, 0, 1.5f * fit.s);
       dl->AddCircle(fit.at(ix, 31), 9.0f * fit.s, kEdge, 0, 1.0f * fit.s);
-      Text(dl, fit, NbaTextFont(), 11, ix, 25, kName, "LS", 1);
+      Text(dl, fit, NbaTextFont(), 11, ix, 25, kName, "L3", 1);
 """)
 
 # The console gives no /proc command line: without this each mod saved into the base game's folder
@@ -70,49 +70,6 @@ edit("dds_textures.cpp", """  const std::filesystem::path dir = std::filesystem:
   }
   for (const auto& entry : entries) {
 """)
-
-# DIAGNOSTIC (28-dic), remove once solved: every Y press writes to boot.log why the mod list
-# would or would not take it.
-edit("apt_trace.cpp", "bool NbaFrontEndOnMainMenu() {\n",
-     """void NbaMenuAges(long long* menu_ms, long long* frame_ms) {
-  const uint64_t menu = g_menu_seen.load(std::memory_order_relaxed);
-  const uint64_t frame = g_frame_seen.load(std::memory_order_relaxed);
-  const uint64_t now = NbaNowMs();
-  *menu_ms = menu ? static_cast<long long>(now - menu) : -1;
-  *frame_ms = frame ? static_cast<long long>(now - frame) : -1;
-}
-
-bool NbaFrontEndOnMainMenu() {
-""")
-edit("mod_picker.cpp", "bool NbaModPickerPad(uint16_t buttons, uint8_t left_trigger) {\n",
-     """void NbaMenuAges(long long* menu_ms, long long* frame_ms);  // apt_trace.cpp
-
-bool NbaModPickerPad(uint16_t buttons, uint8_t left_trigger) {
-  {
-    static std::atomic<bool> held{false};
-    const bool y = (buttons & kY) != 0;
-    if (y && !held.exchange(true)) {
-      long long menu = 0, frame = 0;
-      NbaMenuAges(&menu, &frame);
-      // Its own file: boot.log starts over on every launch, and picking a mod restarts.
-      if (std::FILE* log = std::fopen("/data/openjam/y.log", "a")) {
-        std::fprintf(log,
-                     "%lld Y menu_ms %lld frame_ms %lld mods %d open %d own_pad %d friends %d "
-                     "trophies %d swallow %d lt %d\\n",
-                     static_cast<long long>(std::time(nullptr)), menu, frame, int(g_any.load()),
-                     int(g_open.load()), int(g_own_pad.load()), int(NbaFriendsOpen()),
-                     int(NbaTrophiesOpen()), int(g_swallow.load()), int(left_trigger));
-        std::fclose(log);
-      }
-    }
-    if (!y) held.store(false);
-  }
-""")
-edit("mod_picker.cpp", '#include "trophies.h"\n', '#include "trophies.h"\n#include <cstdio>\n#include <ctime>\n')
-
-# No keyboard on the console: the Controls screen keeps only the game's own picture, without the
-# "F1 Keyboard + Mouse" prompt.
-edit("apt_trace.cpp", "    NbaControlsScreenEntered();\n", "")
 
 # Mods need no mods.list on the console: every folder in /app0/mods is offered, named by its mod.txt.
 edit("mod_swap.cpp", "bool NbaModList(std::vector<NbaMod>* mods, size_t* active) {\n",
@@ -151,6 +108,88 @@ edit("mod_swap.cpp", "  if (root.empty() || !ReadList(root, mods, &id)) {\n",
      "#ifdef __PROSPERO__\n  if (root.empty() || !ScanMods(mods)) {\n#else\n"
      "  if (root.empty() || !ReadList(root, mods, &id)) {\n#endif\n")
 edit("mod_swap.cpp", "#include <cstdio>\n", "#include <algorithm>\n#include <cstdio>\n")
+
+# No keyboard on the console: the Controls screen keeps only the game's own picture, without the
+# "F1 Keyboard + Mouse" prompt.
+edit("apt_trace.cpp", "    NbaControlsScreenEntered();\n", "")
+
+# PlayStation buttons in the port's own panels. ps_glyphs.h draws the marks \001 cross, \002 circle,
+# \003 square, \004 triangle inside a line of text.
+def swap(name, old, new, count=1):
+    text = texts.get(name) or (SRC / name).read_text(encoding="utf-8")
+    found = text.count(old)
+    if found != count:
+        raise SystemExit(f"{name}: expected {count} of {old!r}, found {found}")
+    texts[name] = text.replace(old, new)
+
+
+texts["ps_glyphs.h"] = (pathlib.Path(__file__).parent / "ps_glyphs.h").read_text(encoding="utf-8")
+
+F = "friends.cpp"
+swap(F, '#include "friends.h"\n', '#include "friends.h"\n#include "ps_glyphs.h"\n')
+swap(F, "return font->CalcTextSizeA(size * fit.s, FLT_MAX, 0.0f, text.c_str()).x / fit.s;",
+     "return PsWidth(font, size * fit.s, text) / fit.s;")
+swap(F, "const float w = font->CalcTextSizeA(size * fit.s, FLT_MAX, 0.0f, text.c_str()).x / fit.s;",
+     "const float w = PsWidth(font, size * fit.s, text) / fit.s;")
+swap(F, "dl->AddText(font, size * fit.s, fit.at(x, y), color, text.c_str());",
+     "PsText(dl, font, size * fit.s, fit.at(x, y), color, text);")
+swap(F, 'keys + "B / Esc: close"', r'keys + "\002 close"')
+for old, new, count in (
+    ('"A / Enter: unblock"', r'"\001 unblock"', 1),
+    ('"A / Enter: accept     X / Del: decline"', r'"\001 accept     \003 decline"', 2),
+    ('"A / Enter: cancel the match"', r'"\001 cancel the match"', 1),
+    ('"A: invite to play   X: join room   Start: invite to room   RB / T: message"',
+     r'"\001 invite to play   \003 join room   Options: invite to room   R1: message"', 1),
+    ('"A: invite to play   X / Start: invite to room   RB / T: message"',
+     r'"\001 invite to play   \003 / Options: invite to room   R1: message"', 1),
+    ('"A / Enter: send friend request"', r'"\001 send friend request"', 1),
+    ('"A / Enter: type their username"', r'"\001 type their username"', 1),
+    ('"X / Del: kick from the room"', r'"\003 kick from the room"', 1),
+    ('"A / Enter: write in the chat"', r'"\001 write in the chat"', 1),
+    ('A / Enter: make it private"', r'\001 make it private"', 1),
+    ('A / Enter: make it public"', r'\001 make it public"', 1),
+    ('"A / Enter: leave the room"', r'"\001 leave the room"', 1),
+    ('"A / Enter: choose     B / Esc: decline"', r'"\001 choose     \002 decline"', 1),
+    ('"B / Esc: cancel"', r'"\002 cancel"', 1),
+    ('"X on the main menu (F8 on keyboard)"', r'"\003 on the main menu"', 1),
+    ('"X on the main menu or RB+X to answer (F8 on keyboard)"', r'"\003 on the main menu or R1+\003 to answer"', 1),
+    ('"RB+X to answer (F8 on keyboard)"', r'"R1+\003 to answer"', 1),
+    ('"A: type   X: delete   Y: space   Start: send   B: back"',
+     r'"\001 type   \003 delete   \004 space   Options: send   \002 back"', 1),
+    ('      Text(dl, fit, NbaTextFont(), 13, mid, 700, kQuiet, "Keyboard: type, Enter sends, Esc goes back", 1);\n',
+     "", 1),
+    ('"B / Esc: close"', r'"\002 close"', 1),
+    ('"Left / Right: tabs     B / Esc: close"', r'"Left / Right: tabs     \002 close"', 1),
+    ('"Press Y again to block "', r'"Press \004 again to block "', 1),
+    ('"Press X again to kick "', r'"Press \003 again to kick "', 1),
+    ('"Y: block     "', r'"\004 block     "', 1),
+    ('"LB / M: mute     "', '"L1: mute     "', 1),
+    ('"A Accept"', r'"\001 Accept"', 3),
+    ('"Friends tab: X or Start invites a friend"', r'"Friends tab: \003 or Options invites a friend"', 1),
+    ('X joins it."', r'\003 joins it."', 1),
+    ('"A Cancel"', r'"\001 Cancel"', 1),
+    ('"X Join"', r'"\003 Join"', 1),
+    ('"A Invite"', r'"\001 Invite"', 1),
+    ('"A Add"', r'"\001 Add"', 1),
+    ('"A Unblock"', r'"\001 Unblock"', 1),
+):
+    swap(F, old, new, count)
+
+swap("trophies.cpp", '#include "trophies.h"\n', '#include "trophies.h"\n#include "ps_glyphs.h"\n')
+
+T = "trophies.cpp"
+swap(T, "float width = font->CalcTextSizeA(size * s, FLT_MAX, 0.0f, line.c_str()).x / s;",
+     "float width = PsWidth(font, size * s, line) / s;")
+swap(T, "dl->AddText(font, size * s, at(x, y), color, line.c_str());", "PsText(dl, font, size * s, at(x, y), color, line);")
+swap(T, '"B / Esc: close"', r'"\002 close"')
+
+# The "stopped responding" screen.
+W = "watchdog.cpp"
+swap(W, '"Starting again in %d...      A to do it now      "\n                  "B to keep waiting"',
+     r'"Starting again in %d...      \001 to do it now      "' + "\n                  " + r'"\002 to keep waiting"')
+swap(W, "dl->AddText(f, mid, ImVec2(tl.x + pad, y), kQuiet, foot);", "PsText(dl, f, mid, ImVec2(tl.x + pad, y), kQuiet, foot);")
+first = texts[W].index("#include")
+texts[W] = texts[W][:first] + '#include "ps_glyphs.h"\n' + texts[W][first:]
 
 OUT.mkdir(parents=True, exist_ok=True)
 for name, text in texts.items():

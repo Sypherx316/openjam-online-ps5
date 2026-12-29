@@ -1,11 +1,10 @@
 """Make the menus show the PlayStation buttons the game already carries.
 
-Three screens hold an Xbox and a PlayStation version of the same thing; the game picks the Xbox one,
+Two screens hold an Xbox and a PlayStation version of the same thing; the game picks the Xbox one,
 so the PlayStation art is put where the Xbox art was. Nothing changes length.
   controls.ast        mcControlsXenon <-> mcControlsPS3 (and mcCombos*), plus the PS layout's lines
                       moved onto the DualSense picture (Pause goes to Options, not the touchpad)
   carousel.ast        the tab triggers at the top: LB/LT frames place the L1/L2 art
-  helpbarcallout.ast  the bottom help bar (Back, Select...): the Xbox icon sprite places the PS art
 Run it on the user's own copy of the game: the result is game art and is not to be shared.
 
 usage: py make_ps_controls.py <original fe/bounce folder> <output folder>
@@ -21,7 +20,6 @@ import apt_movie  # noqa: E402
 
 CONTROLS = "screens/extras/controls.ast"
 CAROUSEL = "components/carousel.ast"
-HELPBAR = "parts/helpbarcallout.ast"
 
 PAIRS = (("mcControlsXenon", "mcControlsPS3"), ("mcCombosXenon", "mcCombosPS3"))
 FIELDS = ((8, 4), (12, 24))  # character, then the six numbers of its matrix
@@ -93,20 +91,8 @@ def carousel(source, dest):
     movie.screen.save(dest)
 
 
-def helpbar(source, dest):
-    # Only the first 12 icons (d-pad to Start) have PlayStation art with a picture behind it.
-    movie = Movie(source)
-    icons = [c for who, c, _body in movie.movie.places if who == "mcIcon"]
-    xbox, ps = movie.placed(icons[0]), movie.placed(icons[1])
-    if len(xbox) != len(ps):
-        sys.exit("the two icon sprites of the help bar do not match")
-    for (_old, where), (new, _from) in zip(xbox[:12], ps[:12]):
-        struct.pack_into(">I", movie.screen.apt, where, new)
-    movie.screen.save(dest)
-
-
 def main(source, dest):
-    for name, work in ((CONTROLS, controls), (CAROUSEL, carousel), (HELPBAR, helpbar)):
+    for name, work in ((CONTROLS, controls), (CAROUSEL, carousel)):
         out = os.path.join(dest, name)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         work(os.path.join(source, name), out)

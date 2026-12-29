@@ -231,6 +231,8 @@ class Archive:
             offset, zsize, usize, packed = placed[i]
             assert offset % align == 0
             rec = bytearray(e["head"])
+            # Bit 0 of the flags says "compressed": it must match what is written here.
+            rec[0] = (rec[0] & ~1) | (1 if packed else 0)
             rec += self._put(offset >> self.offset_shift, self.offset_bytes)
             rec += self._put(zsize, self.zsize_bytes)
             rec += self._put(usize - zsize if packed else 0, self.size_bytes)

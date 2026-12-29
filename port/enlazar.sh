@@ -38,7 +38,7 @@ source "$root/tools/radv-link.sh"
 radv_link_recipe "$root" "$sdk_root" "$radv"
 status=0
 "$sdk_root/bin/prospero-lld" "${radv_linker_script[@]}" --eh-frame-hdr "${radv_link_flags[@]}" \
-    --version-script "$native/app-symbols.map" --version-script "$work/local.map" --exclude-libs=ALL --error-limit=0 --wrap=main --wrap=getcwd --wrap=readlink --wrap=stat --wrap=lstat --wrap=exit --wrap=pathconf --wrap=isatty --wrap=fork --wrap=setsid --wrap=link --wrap=mkstemp --wrap=execv --wrap=pipe --wrap=fcntl --wrap=socket --wrap=connect --wrap=bind --wrap=send --wrap=sendto --wrap=recv --wrap=recvfrom --wrap=getsockopt --wrap=setsockopt --wrap=getaddrinfo --wrap=freeaddrinfo --wrap=ps5_getaddrinfo --wrap=ps5_freeaddrinfo --wrap=__cxa_atexit --wrap=__cxa_thread_atexit ${ALLOW_DUPLICATES:+--allow-multiple-definition} \
+    --version-script "$native/app-symbols.map" --version-script "$work/local.map" --exclude-libs=ALL --error-limit=0 --wrap=main --wrap=getcwd --wrap=readlink --wrap=stat --wrap=lstat --wrap=exit --wrap=pathconf --wrap=isatty --wrap=fork --wrap=setsid --wrap=link --wrap=mkstemp --wrap=execv --wrap=pipe --wrap=fcntl --wrap=getaddrinfo --wrap=freeaddrinfo --wrap=ps5_getaddrinfo --wrap=ps5_freeaddrinfo --wrap=__cxa_atexit --wrap=__cxa_thread_atexit ${ALLOW_DUPLICATES:+--allow-multiple-definition} \
     -e _start -o "$work/llvm-pie.elf" \
     "$work/app_crt.o" "$work/app_cpp_runtime.o" "$work/ps5_boot.o" "${objects[@]}" "${agc[@]}" \
     "$sdk_root/target/lib/libc++experimental.a" "${radv_link_inputs[@]}" \

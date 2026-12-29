@@ -55,47 +55,12 @@ static bool PS5AUDIO_WaitDevice(SDL_AudioDevice *device)
     return true;  // sceAudioOutOutput blocks until the port takes the block.
 }
 
-// The sound got worse after a long stay in the menu (28-dic): every 10 s, how long those took and
-// how many blocks came with a hole in them (silence inside sound) or all silent.
-static void measure(const Sint16 *samples, int frames)
-{
-    static Uint64 since;
-    static unsigned blocks, holed, silent;
-    int run = 0, longest = 0, sound = 0;
-    for (int i = 0; i < frames; ++i) {
-        if (samples[2 * i] == 0 && samples[2 * i + 1] == 0) {
-            if (++run > longest) {
-                longest = run;
-            }
-        } else {
-            run = 0;
-            sound = 1;
-        }
-    }
-    silent += !sound;
-    holed += sound && longest >= 32;
-    if (!since) {
-        since = SDL_GetTicks();
-    }
-    if (++blocks == 1875) {  // 10 s of 256 frames at 48 kHz
-        const Uint64 now = SDL_GetTicks();
-        fprintf(stderr, "boot: sound 10s took %u ms, holed %u, silent %u of %u\n",
-                (unsigned)(now - since), holed, silent, blocks);
-        since = now;
-        blocks = holed = silent = 0;
-    }
-}
-
 static bool PS5AUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer, int buflen)
 {
-    static unsigned blocks;
-    if (device->buffer_size == 1024) {
-        measure((const Sint16 *)buffer, 256);
-    }
     const int result = sceAudioOutOutput(device->hidden->handle, buffer);
     device->hidden->next = (device->hidden->next + 1) % PS5_AUDIO_BLOCKS;
-    if (blocks++ % 500 == 0 || result < 0) {
-        fprintf(stderr, "boot: audio block %u, 0x%08x\n", blocks, (unsigned)result);
+    if (result < 0) {
+        fprintf(stderr, "boot: audio output 0x%08x\n", (unsigned)result);
     }
     return result >= 0;
 }
