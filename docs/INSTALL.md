@@ -1,110 +1,117 @@
-# Install OpenJam Online on a PS5 (from zero)
+# OpenJam Online for PS5: install guide
 
-No experience needed. Do the steps in order and do not skip any.
-
-**Read this first: you cannot just copy your game to the PS5 and play.** It is not like putting in a disc. Your
-game is **one single packed file**, and the PS5 cannot open it. First you have to **unpack it** into normal
-folders and files. You do that on a Windows PC with our free program, the **NBA JAM Mod Manager Online**, from
-our GitHub page: **https://github.com/Sypherx316/OpenJam-Online**. Step 1 shows you how.
+**You must have your own copy or backup of the game.** It is a single file of about 892 MB (Windows shows about
+850 MB), with no extension, named:
 
 ```
-your game file  ->  (PC) unpack it  ->  (PC) get it ready for PS5  ->  send to the PS5  ->  play
+B3B890C25C6BBFA71CF19CEC1A037410A2265FEC58
 ```
 
-## Before you start: get these four things
+**You cannot just copy the game to your PS5 and play it like a disc.** The Xbox Live Arcade game is one packed
+file. First you have to unpack it into folders and files on a Windows PC.
 
-| You need | What it is |
-|---|---|
-| A PS5 that can run homebrew | Already jailbroken, with **ShadowMountPlus** and **PS5 Web File Manager** running. This guide does not explain how to do that. Only firmware 11.60 has been tried. |
-| A Windows 10 or 11 PC | On the same home network as the PS5, with about **15 GB free**. |
-| Your game file | Your own copy of *NBA JAM: On Fire Edition* from Xbox Live Arcade. It is **one file** of about 850 MB, with a long name of letters and numbers and **nothing like `.zip` at the end**. |
-| The PS5 app ZIP | The ZIP that has a folder called `PPSA99101` inside. It is not published here. |
+OpenJam Online for PS5 is a homebrew test version. No game files or mods are included.
 
-## Step 1: unpack your game (on the PC)
+GitHub: https://github.com/Sypherx316/OpenJam-Online
 
-1. Go to **https://github.com/Sypherx316/OpenJam-Online**. On the right side press **Releases**, then, under
-   **Assets**, download **`OpenJam-Online-2.0-win64.zip`**. (Not the one that says `source` or `linux`.)
-2. Make a new folder: `C:\Games\NBA JAM`.
-3. Right-click the ZIP you downloaded, choose **Extract All**, and choose that folder.
-4. Copy your game file into the same folder, where you see **`NBA JAM Mod Manager Online.exe`**.
-5. Double-click **`NBA JAM Mod Manager Online.exe`**.
-   If Windows says it protected your PC, press **More info**, then **Run anyway**.
-6. It finds your game and asks to unpack it. Press **Unpack it** ("Desempaquetar" if your Windows is in
-   Spanish). Wait until it finishes, about a minute.
+## What you need before you start
 
-**You did it right if** the folder now has a folder called `data` and a file called `default.xex`.
+- A **PS5 that can already run homebrew** (jailbroken), with ShadowMountPlus and PS5 Web File Manager running.
+  This guide does not explain jailbreaking. Only firmware 11.60 has been tried.
+- A **Windows 10 or 11 PC** on your home network, with about 15 GB free.
+- **Your game file.**
+- **The PS5 app ZIP**, which has a folder called `PPSA99101` (it is not published on GitHub).
+
+## Step 1: unpack the game on the PC
+
+1. Open your web browser and go to https://github.com/Sypherx316/OpenJam-Online.
+   *You see the project page.*
+2. Press **Releases**, on the right side.
+3. Under **Assets**, download `OpenJam-Online-2.0-win64.zip` (not the `source` one, not the `linux` one).
+4. Create the folder `C:\Games\NBA JAM`.
+5. Right-click the ZIP, choose **Extract All** and pick that folder.
+   *Inside you see `NBA JAM Mod Manager Online.exe`.*
+6. Copy your game file next to `NBA JAM Mod Manager Online.exe`.
+7. Double-click `NBA JAM Mod Manager Online.exe`. If Windows says it protected your PC, press **More info**, then
+   **Run anyway**.
+   *The window opens and finds your game.*
+8. Press **Unpack it** (**Desempaquetar** on a Spanish Windows) and wait about a minute.
+   *The folder now has a `data` folder and a `default.xex` file.*
 
 ### Mods (optional)
 
-Mods are files ending in `.pkg`. Some come in two parts (`Part_1` and `Part_2`): keep both together. In the Mod
-Manager press **Install a mod**, pick the file and wait a few minutes.
+If you have `.pkg` mods (some come in two parts, `Part_1` and `Part_2`: keep them together), press
+**Install a mod** in the Mod Manager.
 
-### Online account (optional, only to play against other people)
+In this version, team selection may be locked in the Legends mod.
 
-1. In the Mod Manager, press the **PLAY ONLINE** banner and follow it: it opens a web page where you create your
-   account (a code arrives in your email) and download a file called **`openjam_online.ini`**.
-2. That file must end up in `C:\Games\NBA JAM`.
+### Play online (optional)
 
-Do not send that file to anyone: it is the key to your account.
+In the Mod Manager press the **PLAY ONLINE** banner, create your account on the web page (a code arrives by
+email) and download `openjam_online.ini`. Put it in `C:\Games\NBA JAM`. **Never share that file.**
 
-## Step 2: get it ready for the PS5 (on the PC)
+## Step 2: build the COMPLETE PS5 folder on Windows, first
 
-1. Install [Python](https://www.python.org/downloads/windows/). **On the first screen of its installer, tick
-   "Add python.exe to PATH"**, then press Install.
-2. Make a folder `C:\PS5`. Extract the app ZIP into it. You now have `C:\PS5\PPSA99101`.
-3. Inside `C:\PS5` there is also `port-source.zip`. Extract it into a new folder `C:\PS5\source`.
-4. Press the Windows key, type **PowerShell** and open it.
-5. Copy this line, paste it in PowerShell (right-click pastes) and press Enter. Wait until it stops:
+**Before you send anything to the PS5, build the whole `PPSA99101` folder on Windows, with everything inside.**
+Copy it to the console only when it is finished.
 
-```powershell
-py -m pip install pillow
-```
+1. Extract the PS5 app ZIP.
+   *You see a `PPSA99101` folder with `eboot.bin`, `sce_module` and `sce_sys`.*
+2. Open `C:\Games\NBA JAM` and copy **into `PPSA99101`**:
+   - folder `data`
+   - folder `metadata`
+   - folder `ui`
+   - file `default.xex`
+   - file `options.viv`
+   - file `ArcadeInfo.xml`
+3. If you have mods, copy the whole `mods` folder too.
+4. If you will play online, copy `openjam_online.ini` too.
 
-6. Then do the same with this line. If your game is in another folder, change that part:
+**Approximate size of the finished folder:**
 
-```powershell
-py C:\PS5\source\tools\prepare_ps5.py "C:\PS5\PPSA99101" "C:\Games\NBA JAM" "C:\PS5\ready"
-```
+| What is in it | Size |
+|---|---|
+| Base game only | about 1 GB |
+| Base game and all 3 mods | about 3.3 GB (Windows may show 3.1 GB) |
 
-It takes a few minutes. It copies your game and mods, and puts **PlayStation buttons** in the menus. Your game
-folder is not changed.
+**This folder contains your game: do not share it.**
 
-**You did it right if** near the end it says `Ready`.
+## Step 3: copy the finished folder to the PS5 (pick one option)
 
-7. **Online only:** copy `openjam_online.ini` from `C:\Games\NBA JAM` into `C:\PS5\ready\PPSA99101`.
+Both end the same way: `/data/homebrew/PPSA99101` on the console.
 
-## Step 3: send it to the PS5
+### Option A: with a USB drive
 
-1. On the PS5, start **PS5 Web File Manager** the way you normally start your homebrew tools.
-2. Find the console's IP address: **Settings > Network > Connection Status > View Connection Status**. It looks
-   like `192.168.1.50`.
-3. In PowerShell, paste this line, **change the numbers to your console's** and press Enter:
+1. If needed, format the USB drive as **exFAT**. *Formatting erases everything on it.*
+2. Copy the whole `PPSA99101` folder to the USB drive.
+3. Plug the drive into the PS5 and open **PS5 Web File Manager** on the console.
+4. Open the USB drive (usually `/mnt/usb0`).
+5. Select `PPSA99101` and choose **Copy**.
+6. Go to `/data/homebrew` and choose **Paste**.
 
-```powershell
-py C:\PS5\source\tools\upload.py 192.168.1.50 "C:\PS5\ready\PPSA99101" /data/homebrew
-```
+### Option B: over the network, without USB
 
-It sends several gigabytes, so leave the PC and the console on until it says `done`.
+1. Leave PS5 Web File Manager running on the console.
+2. On the PS5, find the IP address: **Settings > Network > Connection Status > View Connection Status**
+   (for example `192.168.1.50`).
+3. In the browser on your PC type `http://`, the IP and `:8888`. Example: `http://192.168.1.50:8888`.
+4. Go to `/data/homebrew`, press **Upload folder** and choose `PPSA99101`.
+5. Leave the page open until it finishes.
 
 ## Step 4: play
 
-Open **OpenJam Online** on the PS5 home screen.
+1. Open **OpenJam Online** on the PS5 home screen.
+2. On the main menu, **Triangle** opens the mod list (the game restarts).
+3. Everyone in a match must use the same mod, or none.
+4. To close, use the game's exit option.
 
-- **Triangle** on the main menu opens the mod list. The game restarts into the mod you pick.
-- To play online with someone, both of you must use the same mod, or none.
-- To close, use the game's own exit option.
+**If you add a mod later:** close OpenJam Online on the PS5 and repeat steps 2 and 3.
 
-## If something goes wrong
+## If something fails
 
-| What you see | What to do |
+| Problem | What to do |
 |---|---|
-| PowerShell says `py` is not recognized | Install Python again and tick "Add python.exe to PATH". Then open PowerShell again. |
-| `already exists: choose a new output folder` | Delete `C:\PS5\ready` and run the line again. |
-| `missing default.xex, data` | The game was not unpacked, or the folder in the line is not your game folder. Do step 1. |
-| The upload cannot connect | Check the numbers of the IP and that PS5 Web File Manager is running. |
-| The upload stops at `eboot.bin` | Close OpenJam Online on the PS5 and upload again. |
-| The game fails on the console | Keep the file `/data/openjam/boot.log` and note what you were doing. |
-
-If you add a mod later, do steps 2 and 3 again.
-
-**The folder you made contains your game. Do not share it.**
+| `default.xex` or `data` is missing | The game was not unpacked, or it is in another folder. Check step 1. |
+| The upload does not connect | Check the IP and that PS5 Web File Manager is running. |
+| The upload stops at `eboot.bin` | Close OpenJam Online on the PS5 and try again. |
+| The game fails on the console | Keep the file `/data/openjam/boot.log`. |

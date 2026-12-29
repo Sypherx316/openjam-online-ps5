@@ -15,12 +15,12 @@ Tried on one console with firmware 11.60.
 | Game starts and shows picture, at normal speed | Works |
 | Sound | Works |
 | DualSense controller | Works |
-| PlayStation buttons in menus and online panels (after preparing the folder on a PC) | Works |
+| PlayStation buttons in menus and online panels (needs `tools/prepare_ps5.py`; copying by hand shows Xbox buttons) | Works |
 | App background art | Works |
 | Sign in to SERVER OPENJAM, chat | Works |
 | Mod chooser (Y on the main menu), modded players in Choose Teams | Works |
 | Mods found from the `mods` folder, with no `mods.list` | Works |
-| Picking a team in the Legends mod | Works |
+| Picking a team in the Legends mod (needs `tools/prepare_ps5.py`) | Works |
 | Quit from the game menu, including while online | Works |
 
 ### Not tested yet
