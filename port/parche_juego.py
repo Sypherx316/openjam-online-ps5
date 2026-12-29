@@ -109,6 +109,43 @@ edit("mod_swap.cpp", "  if (root.empty() || !ReadList(root, mods, &id)) {\n",
      "  if (root.empty() || !ReadList(root, mods, &id)) {\n#endif\n")
 edit("mod_swap.cpp", "#include <cstdio>\n", "#include <algorithm>\n#include <cstdio>\n")
 
+# The mod list reads the controller on its own, and while it did, what the game read was ignored: Y
+# went dead after a long stay online. Both readings now count.
+edit("mod_picker.cpp", "bool NbaModPickerPad(uint16_t buttons, uint8_t left_trigger) {\n",
+     """namespace {
+std::atomic<uint16_t> g_pad_reader{0};
+std::atomic<uint16_t> g_pad_game{0};
+}
+static bool NbaModPickerApply();
+
+bool NbaModPickerPad(uint16_t buttons, uint8_t left_trigger) {
+""")
+edit("mod_picker.cpp", """  bool mine = g_own_pad.load(std::memory_order_relaxed)
+                  ? g_open.load(std::memory_order_relaxed)
+                  : NbaModPickerFeed(buttons, left_trigger);
+""", """  g_pad_game.store(buttons, std::memory_order_relaxed);
+  const bool fed = NbaModPickerApply();
+  bool mine = g_open.load(std::memory_order_relaxed) || fed;
+""")
+edit("mod_picker.cpp", "bool NbaModPickerFeed(uint16_t buttons, uint8_t left_trigger) {\n  (void)left_trigger;\n",
+     """bool NbaModPickerFeed(uint16_t buttons, uint8_t left_trigger) {
+  (void)left_trigger;
+  g_pad_reader.store(buttons, std::memory_order_relaxed);
+  return NbaModPickerApply();
+}
+
+static bool NbaModPickerApply() {
+  static std::mutex input;
+  std::lock_guard<std::mutex> guard(input);
+  const uint16_t reader = g_pad_reader.load(std::memory_order_relaxed);
+  const uint16_t game = g_pad_game.load(std::memory_order_relaxed);
+  const uint16_t buttons = uint16_t(reader | game);
+""")
+edit("mod_picker.cpp", "    // The same button both ways.\n",
+     """    // The same button both ways.
+    REXLOG_INFO("mods: Y, reader {:04x} game {:04x} open {}", reader, game, was_open);
+""")
+
 # No keyboard on the console: the Controls screen keeps only the game's own picture, without the
 # "F1 Keyboard + Mouse" prompt.
 edit("apt_trace.cpp", "    NbaControlsScreenEntered();\n", "")
