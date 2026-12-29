@@ -1,5 +1,6 @@
-// SDL3 gamepad for the PS5: the first user's controller, through scePad.
-// Plugged into SDL's SDL_JOYSTICK_PRIVATE slot. One controller for now.
+// SDL3 gamepad for the PS5, through scePad: one controller per signed-in user, up to four.
+// While an online session is open only the first two play.
+// Plugged into SDL's SDL_JOYSTICK_PRIVATE slot.
 #include "SDL_internal.h"
 
 #ifdef SDL_JOYSTICK_PRIVATE
@@ -9,6 +10,7 @@
 
 int sceUserServiceInitialize(void *);
 int sceUserServiceGetInitialUser(int *);
+int sceUserServiceGetLoginUserIdList(int *);
 int scePadInit(void);
 int scePadOpen(int, int, int, const void *);
 int scePadReadState(int, void *);
@@ -33,30 +35,121 @@ static const Uint32 kButtons[] = {
 #define PS5_BUTTONS ((int)SDL_arraysize(kButtons))
 #define PS5_AXES    6
 
-static int pad = -1;
-static SDL_JoystickID instance;
+#define PS5_MAX_PADS     4
+#define PS5_ONLINE_PADS  2
+
+// Number of open online sessions, kept by the engine (xgi_app.cpp, added by parche.py).
+volatile int openjam_ps5_online = 0;
+
+typedef struct
+{
+    int user;
+    int handle;
+    SDL_JoystickID instance;
+    char path[16];
+} PS5Pad;
+
+static PS5Pad pads[PS5_MAX_PADS];  // the first pad_count, in the order the users arrived
+static int pad_count = 0;
+static Uint64 next_scan = 0;
+
+static int PS5_FindUser(int user)
+{
+    for (int i = 0; i < pad_count; ++i) {
+        if (pads[i].user == user) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static void PS5_AddUser(int user)
+{
+    if (user < 0 || pad_count >= PS5_MAX_PADS || PS5_FindUser(user) >= 0) {
+        return;
+    }
+    const int handle = scePadOpen(user, 0, 0, NULL);
+    if (handle < 0) {
+        return;
+    }
+    PS5Pad *added = &pads[pad_count];
+    added->user = user;
+    added->handle = handle;
+    added->instance = SDL_GetNextObjectID();
+    // Every DualSense looks alike: the path is what tells them apart.
+    SDL_snprintf(added->path, sizeof(added->path), "ps5pad%08x", (unsigned)user);
+    ++pad_count;
+    SDL_PrivateJoystickAdded(added->instance);
+}
+
+static void PS5_RemovePad(int index)
+{
+    const SDL_JoystickID gone = pads[index].instance;
+    scePadClose(pads[index].handle);
+    for (int i = index; i + 1 < pad_count; ++i) {
+        pads[i] = pads[i + 1];
+    }
+    --pad_count;
+    SDL_PrivateJoystickRemoved(gone);
+}
+
+// Follows the users who sign in and out while the game runs.
+static void PS5_ScanUsers(void)
+{
+    int users[PS5_MAX_PADS] = { -1, -1, -1, -1 };
+    if (sceUserServiceGetLoginUserIdList(users) != 0) {
+        return;
+    }
+    for (int i = pad_count - 1; i >= 0; --i) {
+        bool signed_in = false;
+        for (int u = 0; u < PS5_MAX_PADS; ++u) {
+            signed_in = signed_in || users[u] == pads[i].user;
+        }
+        if (!signed_in) {
+            PS5_RemovePad(i);
+        }
+    }
+    for (int u = 0; u < PS5_MAX_PADS; ++u) {
+        PS5_AddUser(users[u]);
+    }
+}
+
+static int PS5_FindInstance(SDL_JoystickID instance)
+{
+    for (int i = 0; i < pad_count; ++i) {
+        if (pads[i].instance == instance) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 static bool PS5_JoystickInit(void)
 {
     int user = -1;
     sceUserServiceInitialize(NULL);  // Fails when already initialized, which is fine.
-    if (sceUserServiceGetInitialUser(&user) == 0 && scePadInit() == 0) {
-        pad = scePadOpen(user, 0, 0, NULL);
+    if (scePadInit() != 0) {
+        return true;
     }
-    if (pad >= 0) {
-        instance = SDL_GetNextObjectID();
-        SDL_PrivateJoystickAdded(instance);
+    if (sceUserServiceGetInitialUser(&user) == 0) {
+        PS5_AddUser(user);  // whoever started the game is player one
     }
+    PS5_ScanUsers();
     return true;
 }
 
 static int PS5_JoystickGetCount(void)
 {
-    return pad >= 0 ? 1 : 0;
+    return pad_count;
 }
 
 static void PS5_JoystickDetect(void)
 {
+    const Uint64 now = SDL_GetTicks();
+    if (now >= next_scan) {
+        next_scan = now + 500;
+        PS5_ScanUsers();
+    }
 }
 
 static bool PS5_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16 version, const char *name)
@@ -71,7 +164,7 @@ static const char *PS5_JoystickGetDeviceName(int device_index)
 
 static const char *PS5_JoystickGetDevicePath(int device_index)
 {
-    return NULL;
+    return pads[device_index].path;
 }
 
 static int PS5_JoystickGetDeviceSteamVirtualGamepadSlot(int device_index)
@@ -81,7 +174,7 @@ static int PS5_JoystickGetDeviceSteamVirtualGamepadSlot(int device_index)
 
 static int PS5_JoystickGetDevicePlayerIndex(int device_index)
 {
-    return 0;
+    return -1;  // the engine hands out the player numbers
 }
 
 static void PS5_JoystickSetDevicePlayerIndex(int device_index, int player_index)
@@ -95,7 +188,7 @@ static SDL_GUID PS5_JoystickGetDeviceGUID(int device_index)
 
 static SDL_JoystickID PS5_JoystickGetDeviceInstanceID(int device_index)
 {
-    return instance;
+    return pads[device_index].instance;
 }
 
 static bool PS5_JoystickOpen(SDL_Joystick *joystick, int device_index)
@@ -109,7 +202,8 @@ static bool PS5_JoystickOpen(SDL_Joystick *joystick, int device_index)
 static bool PS5_JoystickRumble(SDL_Joystick *joystick, Uint16 low, Uint16 high)
 {
     const Uint8 motors[2] = { (Uint8)(low >> 8), (Uint8)(high >> 8) };
-    return scePadSetVibration(pad, motors) == 0;
+    const int index = PS5_FindInstance(joystick->instance_id);
+    return index >= 0 && scePadSetVibration(pads[index].handle, motors) == 0;
 }
 
 static bool PS5_JoystickRumbleTriggers(SDL_Joystick *joystick, Uint16 left, Uint16 right)
@@ -135,8 +229,14 @@ static bool PS5_JoystickSetSensorsEnabled(SDL_Joystick *joystick, bool enabled)
 static void PS5_JoystickUpdate(SDL_Joystick *joystick)
 {
     static PS5PadData data;
-    if (scePadReadState(pad, &data) != 0) {
+    const int index = PS5_FindInstance(joystick->instance_id);
+    if (index < 0 || scePadReadState(pads[index].handle, &data) != 0) {
         return;
+    }
+    if (SDL_GetJoystickPlayerIndex(joystick) >= PS5_ONLINE_PADS && openjam_ps5_online > 0) {
+        data.buttons = 0;
+        data.lx = data.ly = data.rx = data.ry = 128;
+        data.l2 = data.r2 = 0;
     }
     const Uint64 now = SDL_GetTicksNS();
     const Uint8 axes[PS5_AXES] = { data.lx, data.ly, data.rx, data.ry, data.l2, data.r2 };
@@ -154,10 +254,10 @@ static void PS5_JoystickClose(SDL_Joystick *joystick)
 
 static void PS5_JoystickQuit(void)
 {
-    if (pad >= 0) {
-        scePadClose(pad);
-        pad = -1;
+    for (int i = 0; i < pad_count; ++i) {
+        scePadClose(pads[i].handle);
     }
+    pad_count = 0;
 }
 
 static bool PS5_JoystickGetGamepadMapping(int device_index, SDL_GamepadMapping *out)

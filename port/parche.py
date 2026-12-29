@@ -516,3 +516,16 @@ edit("src/ppc/kernel_hook.cpp", "void InvalidFunctionTrap(PPCContext& ctx, u8* /
      "    sp = up;\n"
      "  }\n"
      "#endif\n")
+
+# Controllers three and four do not play online: the joystick driver asks how many sessions are open.
+edit("src/xam/app/xgi_app.cpp", "namespace rex {\n",
+     """extern "C" volatile int openjam_ps5_online;  // port/sdl/ps5_joystick.c
+
+namespace rex {
+""")
+edit("src/xam/app/xgi_app.cpp", "            g_sessions[session_ptr] = OnlineSession{session_id};\n",
+     "            g_sessions[session_ptr] = OnlineSession{session_id};\n"
+     "            openjam_ps5_online = static_cast<int>(g_sessions.size());\n")
+edit("src/xam/app/xgi_app.cpp", "          if (it != g_sessions.begin()) g_sessions.erase(--it);\n",
+     "          if (it != g_sessions.begin()) g_sessions.erase(--it);\n"
+     "          openjam_ps5_online = static_cast<int>(g_sessions.size());\n")
