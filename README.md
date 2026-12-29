@@ -19,12 +19,12 @@ Tried on one console with firmware 11.60.
 | App background art | Works |
 | Sign in to SERVER OPENJAM, chat | Works |
 | Mod chooser (Y on the main menu), modded players in Choose Teams | Works |
+| Mods found from the `mods` folder, with no `mods.list` | Works |
 | Picking a team in the Legends mod | Works |
 | Quit from the game menu, including while online | Works |
 
 ### Not tested yet
 
-- Mods found from the `mods` folder alone, with no `mods.list` (new).
 - A full online match between a PS5 and another player.
 - Friends list and invitations.
 - Saved games and progress after closing and reopening, including one save per mod.
