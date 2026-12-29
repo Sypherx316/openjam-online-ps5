@@ -24,6 +24,7 @@ Tried on one console with firmware 11.60.
 
 ### Not tested yet
 
+- Mods found from the `mods` folder alone, with no `mods.list` (new).
 - A full online match between a PS5 and another player.
 - Friends list and invitations.
 - Saved games and progress after closing and reopening, including one save per mod.

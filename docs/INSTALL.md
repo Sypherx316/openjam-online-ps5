@@ -1,86 +1,86 @@
-# Install
+# Install (step by step)
 
-Test build: you install it by copying folders to the console.
+You only copy folders and files. No programs to run.
 
-## What you need
+## Before you start
 
-- A jailbroken PS5 with **ShadowMountPlus**, and a way to copy files to it (USB, FTP or
-  PS5 Web File Manager). Only firmware 11.60 has been tried.
-- The app folder `PPSA99101`. It is not published here; see [BUILDING.md](BUILDING.md).
-- OpenJam Online 3.0 set up on your PC with your own copy of the Xbox 360 game. If the game runs on the PC,
-  it is the right version.
+You need:
 
-## 1. Copy the app
+1. A jailbroken PS5 with **ShadowMountPlus**. Only firmware 11.60 has been tried.
+2. A way to copy files to the console (FTP, PS5 Web File Manager or similar).
+3. **OpenJam Online 3.0 already working on your PC**, with your own copy of the game.
+4. The app ZIP (`PPSA99101`). It is not published in this repository.
 
-Copy the `PPSA99101` folder to:
+## Step 1: copy the app
+
+Unzip the app. You get a folder called **`PPSA99101`**. Do not rename it.
+
+Copy that folder to the console, inside `/data/homebrew/`.
+
+## Step 2: copy your game
+
+Open the game folder on your PC. Copy these six things **inside** `/data/homebrew/PPSA99101/`:
+
+| Copy this | It is a |
+|---|---|
+| `data` | folder |
+| `metadata` | folder |
+| `ui` | folder |
+| `default.xex` | file |
+| `options.viv` | file |
+| `ArcadeInfo.xml` | file |
+
+## Step 3: copy your mods (only if you want them)
+
+In the same game folder on your PC there is a folder called `mods`.
+Copy the whole `mods` folder inside `/data/homebrew/PPSA99101/`.
+
+The app finds them by itself.
+
+## Step 4: copy your online account (only to play online)
+
+In the same game folder on your PC there is a file called `openjam_online.ini`.
+Copy it inside `/data/homebrew/PPSA99101/`.
+
+The line `server=` in that file must be a number (like `203.0.113.10`), not a name.
+Do not share that file: it has your password.
+
+## Check
+
+The console should look like this:
 
 ```
-/data/homebrew/PPSA99101
+/data/homebrew/PPSA99101/
+    eboot.bin              <- from the app ZIP
+    sce_module/            <- from the app ZIP
+    sce_sys/               <- from the app ZIP
+    data/                  <- your game
+    metadata/              <- your game
+    ui/                    <- your game
+    default.xex            <- your game
+    options.viv            <- your game
+    ArcadeInfo.xml         <- your game
+    mods/                  <- your mods (optional)
+    openjam_online.ini     <- your account (optional)
 ```
 
-## 2. Copy your game
-
-From your game folder on the PC, copy these **into** `/data/homebrew/PPSA99101`:
-
-- `data` (folder)
-- `metadata` (folder)
-- `ui` (folder, for the game's typefaces)
-- `default.xex`
-- `options.viv`
-- `ArcadeInfo.xml`
-
-That is all you need to play the base game.
-
-## 3. Mods (optional)
-
-Your mods are in the `mods` folder inside your game folder on the PC.
-
-1. Copy that `mods` folder to `/data/homebrew/PPSA99101/mods`.
-2. Create a text file called `mods.list` in `/data/homebrew/PPSA99101`, and put a copy of it inside each mod
-   folder. Write one `mod` line per mod. The spaces between the parts of a `mod` line must be **Tab** characters:
-
-```
-active base
-mod base	/app0	Base game
-mod FOLDER-NAME	/app0/mods/FOLDER-NAME	Name shown in the list
-```
-
-`/app0` is what the console calls the app folder. Do not copy the PC's `mods.list`: it has Windows paths.
-
-## 4. Online play (optional)
-
-Create your account on the server's web page. Then create `openjam_online.ini` in
-`/data/homebrew/PPSA99101`:
-
-```ini
-server=SERVER.IP.ADDRESS
-port=36000
-usuario=YourUsername
-clave=YourGameKey
-```
-
-The server must be a numeric IP address. Do not share this file.
-
-## 5. Play
+## Play
 
 Open **OpenJam Online** from the console menu.
 
-- **Y** (triangle) on the main menu changes mods. The app restarts to load the chosen one.
+- **Triangle** on the main menu changes mods. The app restarts.
 - Everyone in a match must use the same mod, or none.
-- To close the game, use its own exit option, or press PS, select the game, press Options and choose
-  Close Game.
+- To close: use the game's exit option.
 
-If something fails, keep `/data/openjam/boot.log` with a note of what you were doing.
+If something fails, keep the file `/data/openjam/boot.log` and note what you were doing.
 
 ## Optional: PlayStation button pictures
 
-Copied this way, the menus show Xbox button pictures. To get PlayStation ones, and the `mods.list` written
-for you, prepare the folder on a Windows PC before copying it (Python 3 with Pillow: `py -m pip install pillow`):
+The menus show Xbox button pictures. To get PlayStation ones, prepare the folder on a Windows PC before
+copying it (Python 3 with Pillow: `py -m pip install pillow`):
 
 ```powershell
 py tools\prepare_ps5.py "C:\path\to\PPSA99101" "C:\path\to\your game" "C:\path\to\output"
 ```
 
-Then copy `output\PPSA99101` to `/data/homebrew`, or send it with
-`py tools\upload.py <console ip> "C:\path\to\output\PPSA99101" /data/homebrew` (PS5 Web File Manager).
-The result contains game files. **Do not share it.**
+Then copy `output\PPSA99101` to `/data/homebrew`. The result contains game files. **Do not share it.**

@@ -22,7 +22,6 @@ BOUNCE = Path("data/xenon/fe/bounce")
 # Accounts, saves and PC-only files stay on the PC.
 PRIVATE = ("openjam_online*.ini*", "openjam_voz.ini", "gamertag.txt", "saves", "logs", "*.log",
            "*.exe", "*.dll", "*.antes*", "*.before*", "ui.original")
-APP_ROOT = "/app0"  # where the console mounts the app folder
 
 
 def unlock_legends(root):
@@ -35,31 +34,6 @@ def unlock_legends(root):
                     line = line.replace(key + b'="false"', key + b'="true"')
                 lines[i] = line
         path.write_bytes(b"".join(lines))
-
-
-def console_mod_list(game, target):
-    """mods.list holds the PC's folders: write the console's ones into every game root."""
-    source = game / "mods.list"
-    if not source.is_file():
-        print("no mods.list: open the Mod Manager once, or the mod chooser stays empty")
-        return
-    mods = [m for m in (target / "mods").iterdir() if m.is_dir()]
-    present = {m.name for m in mods}
-    lines = ["active base"]
-    for line in source.read_text(encoding="utf-8-sig").splitlines():
-        if not line.startswith("mod "):
-            continue
-        fields = line.split("\t")
-        folder = fields[1].replace("\\", "/").rstrip("/").split("/")[-1]
-        if fields[0] == "mod base":
-            fields[1] = APP_ROOT
-        elif folder in present:
-            fields[1] = f"{APP_ROOT}/mods/{folder}"
-        else:
-            continue
-        lines.append("\t".join(fields))
-    for root in [target, *mods]:
-        (root / "mods.list").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
 
 
 def playstation_menus(source, dest):
@@ -99,8 +73,6 @@ def main():
         else:
             shutil.copy2(source, target / name)
     unlock_legends(target)
-    if (target / "mods").is_dir():
-        console_mod_list(game, target)
 
     print("making PlayStation button art", flush=True)
     subprocess.run([sys.executable, str(HERE / "make_ps_buttons.py"),

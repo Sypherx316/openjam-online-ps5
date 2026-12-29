@@ -114,6 +114,44 @@ edit("mod_picker.cpp", '#include "trophies.h"\n', '#include "trophies.h"\n#inclu
 # "F1 Keyboard + Mouse" prompt.
 edit("apt_trace.cpp", "    NbaControlsScreenEntered();\n", "")
 
+# Mods need no mods.list on the console: every folder in /app0/mods is offered, named by its mod.txt.
+edit("mod_swap.cpp", "bool NbaModList(std::vector<NbaMod>* mods, size_t* active) {\n",
+     """#ifdef __PROSPERO__
+static bool ScanMods(std::vector<NbaMod>* mods) {
+  std::error_code error;
+  for (const auto& entry : std::filesystem::directory_iterator("/app0/mods", error)) {
+    if (!std::filesystem::exists(entry.path() / "data", error)) continue;
+    const std::string folder = entry.path().filename().string();
+    NbaMod m{folder, "/app0/mods/" + folder, folder, "", "", ""};
+    std::ifstream in(entry.path() / "mod.txt");
+    std::string line;
+    while (std::getline(in, line)) {
+      const size_t equals = line.find('=');
+      if (equals == std::string::npos) continue;
+      const std::string key = Trim(line.substr(0, equals));
+      const std::string value = Trim(line.substr(equals + 1));
+      if (value.empty()) continue;
+      if (key == "name") m.name = value;
+      if (key == "version") m.version = value;
+      if (key == "author") m.author = value;
+      if (key == "files") m.files = value;
+    }
+    mods->push_back(m);
+  }
+  if (mods->empty()) return false;
+  std::sort(mods->begin(), mods->end(),
+            [](const NbaMod& a, const NbaMod& b) { return a.id < b.id; });
+  mods->insert(mods->begin(), NbaMod{"base", "/app0", "Base game", "", "", ""});
+  return true;
+}
+#endif
+bool NbaModList(std::vector<NbaMod>* mods, size_t* active) {
+""")
+edit("mod_swap.cpp", "  if (root.empty() || !ReadList(root, mods, &id)) {\n",
+     "#ifdef __PROSPERO__\n  if (root.empty() || !ScanMods(mods)) {\n#else\n"
+     "  if (root.empty() || !ReadList(root, mods, &id)) {\n#endif\n")
+edit("mod_swap.cpp", "#include <cstdio>\n", "#include <algorithm>\n#include <cstdio>\n")
+
 OUT.mkdir(parents=True, exist_ok=True)
 for name, text in texts.items():
     out = OUT / name
