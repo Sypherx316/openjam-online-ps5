@@ -19,6 +19,8 @@ GitHub: https://github.com/Sypherx316/OpenJam-Online
 - A **PS5 that can already run homebrew** (jailbroken), with ShadowMountPlus and PS5 Web File Manager running.
   This guide does not explain jailbreaking. Only firmware 11.60 has been tried.
 - A **Windows 10 or 11 PC** on your home network, with about 15 GB free.
+- **Memory for 4K:** the game uses more than 4.5 GB of the console's memory. If a 4K start does not last a minute,
+  the next one steps the resolution down.
 - **Your game file.**
 - **The PS5 app ZIP**, which has a folder called `PPSA99101` (it is not published on GitHub).
 

@@ -18,33 +18,14 @@ def edit(name, old, new):
     texts[name] = text.replace(old, new)
 
 
-# Chat panel: clicking the left stick (L3) mutes and unmutes your own microphone.
-edit("voice.h", "int NbaVoiceState();\n",
-     "int NbaVoiceState();\n// Mute / unmute your own microphone (left stick click in the panel).\n"
-     "void NbaVoiceToggleMic();\n")
-edit("voice.cpp", "int NbaVoiceState() {\n",
-     """void NbaVoiceToggleMic() {
-  Voice& v = V();
-  if (!v.loaded || !v.enabled) return;
-  v.mode = v.mode == NbaVoiceMode::kOn || !v.mic ? NbaVoiceMode::kMuted : NbaVoiceMode::kOn;
-  v.flash_until = ImGui::GetTime() + 3.0;
-  REXLOG_INFO("voice: mode {}", v.mode == NbaVoiceMode::kOn ? "mic open" : "muted");
-}
-
-int NbaVoiceState() {
-""")
-
-edit("friends.cpp", "kY = 0x8000, kLB = 0x0100;", "kY = 0x8000, kLB = 0x0100, kLS = 0x0040;")
-edit("friends.cpp", "    if (typing_) {\n      OskPad(pressed);\n",
-     "    if (pressed & kLS) NbaVoiceToggleMic();\n    if (typing_) {\n      OskPad(pressed);\n")
-# The "F10" next to the chip becomes a left stick icon.
-edit("friends.cpp", '      Text(dl, fit, NbaTextFont(), 11, right - 94, 25, kQuiet, "F10", 2);\n',
+# The "R3" next to the chip becomes a right stick icon.
+edit("friends.cpp", '      Text(dl, fit, NbaTextFont(), 11, right - 94, 25, kQuiet, "R3", 2);\n',
      """      const char* chip = voice == 0 ? "Mic on" : voice == 1 ? "Mic off" : "Voice off";
       const float ix = right - 18 - (Width(fit, NbaTextFont(), 13, chip) + 18.0f) - 18.0f;
       dl->AddCircleFilled(fit.at(ix, 31), 12.0f * fit.s, kRowIdle);
       dl->AddCircle(fit.at(ix, 31), 12.0f * fit.s, kQuiet, 0, 1.5f * fit.s);
       dl->AddCircle(fit.at(ix, 31), 9.0f * fit.s, kEdge, 0, 1.0f * fit.s);
-      Text(dl, fit, NbaTextFont(), 11, ix, 25, kName, "L3", 1);
+      Text(dl, fit, NbaTextFont(), 11, ix, 25, kName, "R3", 1);
 """)
 
 # The console gives no /proc command line: without this each mod saved into the base game's folder
@@ -186,6 +167,8 @@ for old, new, count in (
     ('A / Enter: make it private"', r'\001 make it private"', 1),
     ('A / Enter: make it public"', r'\001 make it public"', 1),
     ('"A / Enter: leave the room"', r'"\001 leave the room"', 1),
+    ('"A / Enter: play with another account"', r'"\001 play with another account"', 1),
+    ('"A / Enter: switch user     B / Esc: close" : "B / Esc: close"', r'"\001 switch user     \002 close" : "\002 close"', 1),
     ('"A / Enter: choose     B / Esc: decline"', r'"\001 choose     \002 decline"', 1),
     ('"B / Esc: cancel"', r'"\002 cancel"', 1),
     ('"X on the main menu (F8 on keyboard)"', r'"\003 on the main menu"', 1),
@@ -195,7 +178,6 @@ for old, new, count in (
      r'"\001 type   \003 delete   \004 space   Options: send   \002 back"', 1),
     ('      Text(dl, fit, NbaTextFont(), 13, mid, 700, kQuiet, "Keyboard: type, Enter sends, Esc goes back", 1);\n',
      "", 1),
-    ('"B / Esc: close"', r'"\002 close"', 1),
     ('"Left / Right: tabs     B / Esc: close"', r'"Left / Right: tabs     \002 close"', 1),
     ('"Press Y again to block "', r'"Press \004 again to block "', 1),
     ('"Press X again to kick "', r'"Press \003 again to kick "', 1),
@@ -227,6 +209,36 @@ swap(W, '"Starting again in %d...      A to do it now      "\n                  
 swap(W, "dl->AddText(f, mid, ImVec2(tl.x + pad, y), kQuiet, foot);", "PsText(dl, f, mid, ImVec2(tl.x + pad, y), kQuiet, foot);")
 first = texts[W].index("#include")
 texts[W] = texts[W][:first] + '#include "ps_glyphs.h"\n' + texts[W][first:]
+
+# Accounts ("Who's playing?" and the two questions before the game starts).
+A = "account_screen.cpp"
+swap(A, '#include "account_screen.h"\n', '#include "account_screen.h"\n#include "ps_glyphs.h"\n')
+swap(A, "const float w = font->CalcTextSizeA(size * fit_.s, FLT_MAX, 0.0f, text.c_str()).x / fit_.s;",
+     "const float w = PsWidth(font, size * fit_.s, text) / fit_.s;")
+swap(A, "ImGui::GetForegroundDrawList()->AddText(font, size * fit_.s, fit_.at(x - w * 0.5f, y), color, text.c_str());",
+     "PsText(ImGui::GetForegroundDrawList(), font, size * fit_.s, fit_.at(x - w * 0.5f, y), color, text);")
+swap(A, '"Press X again to forget "', r'"Press \003 again to forget "')
+swap(A, '" added. Press A to play as "', r'" added. Press \001 to play as "')
+swap(A, '"Left / Right: pick one     A / Enter: confirm"', r'"Left / Right: pick one     \001 confirm"', 2)
+swap(A, '"A / Enter: choose     X / Del: forget     B / Esc: back"', r'"\001 choose     \003 forget     \002 back"')
+swap(A, '"A: type   X: delete   Y: caps   Start: next   B: back"',
+     r'"\001 type   \003 delete   \004 caps   Options: next   \002 back"')
+swap(A, '"A: type   X: delete   Y: caps   Start: sign in   B: back"',
+     r'"\001 type   \003 delete   \004 caps   Options: sign in   \002 back"')
+swap(A, '        Text(small, 15, 640, 664, kQuiet, "Keyboard: type, Enter goes on, Esc goes back");\n', "")
+swap(A, '"A / Enter: switch anyway     B / Esc: cancel"', r'"\001 switch anyway     \002 cancel"')
+
+# The console's random numbers, and rmdir for empty folders (the game takes one for a damaged save).
+swap("accounts.cpp", "    std::random_device random;\n", "")
+swap("accounts.cpp", "random() & 0xFFFF, random() & 0xFFFF, random() & 0xFFFF);",
+     "arc4random() & 0xFFFF, arc4random() & 0xFFFF, arc4random() & 0xFFFF);")
+swap("accounts.cpp", "#include <random>\n", "#include <stdlib.h>\n")
+
+swap("accounts.cpp", "#include <system_error>\n#include <thread>\n",
+     "#include <system_error>\n#include <thread>\n#include <unistd.h>\n")
+swap("accounts.cpp", "    fs::remove(base / dir, ec);\n", "    if (rmdir((base / dir).c_str()) != 0) return;\n")
+swap("accounts.cpp", "if (fs::is_empty(dir, busy) && !busy) fs::remove(dir, busy);",
+     "if (fs::is_empty(dir, busy) && !busy) rmdir(dir.c_str());")
 
 OUT.mkdir(parents=True, exist_ok=True)
 for name, text in texts.items():

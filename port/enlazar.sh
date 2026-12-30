@@ -32,6 +32,10 @@ stub() {
 stub libSceAgc agc_canary_link_stub.c
 stub libSceAgcDriver agc_driver_canary_link_stub.c
 agc=("$work/libSceAgc.so" "$work/libSceAgcDriver.so")
+# Voice input: the SDK has no library either.
+cc -std=c11 -O2 -fPIC -c "$here/boot/audioin_stub.c" -o "$work/audioin_stub.o"
+"$sdk_root/bin/prospero-lld" --shared -soname libSceAudioIn.sprx -o "$work/libSceAudioIn.so" "$work/audioin_stub.o"
+agc+=("$work/libSceAudioIn.so")
 # SDL's own libm exports three names; a title may not export anything.
 printf '{\n    local:\n        __kernel_*;\n        __wrap_*;\n};\n' > "$work/local.map"
 source "$root/tools/radv-link.sh"
@@ -59,7 +63,7 @@ if (( status == 0 )) && [[ -z ${ALLOW_DUPLICATES:-} ]]; then
     app=/root/openjam-ps5/PPSA99101
     mkdir -p "$app/sce_sys" "$app/sce_module"
     "$tool" link --in "$work/llvm-pie.elf" --out "$work/eboot.elf" --stub-dir "$sdk_root/target/lib" \
-        --stub "${agc[0]}" --stub "${agc[1]}" \
+        --stub "${agc[0]}" --stub "${agc[1]}" --stub "${agc[2]}" \
         --module-sdk 0x02000009 --companion-sdk 0x08050001 --file-name eboot.elf
     "$tool" self --sign --in "$work/eboot.elf" --out "$app/eboot.bin" --magic 0x1D3D154F
     sed -e 's/99014/99101/g' -e 's/PS5VKRADV0000001/OPENJAMONLINE001/' -e 's/PS5 Vulkan RADV/OpenJam Online/' \

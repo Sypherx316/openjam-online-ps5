@@ -26,8 +26,14 @@ namespace {
 
 constexpr char kFolder[] = "/data/openjam";
 constexpr char kLog[] = "/data/openjam/boot.log";
+// The log of the start before this one, so a crash is not lost by opening the game again.
+constexpr char kPreviousLog[] = "/data/openjam/boot.prev.log";
 constexpr char kTitle[] = "/app0";  // the title's folder: the game files go beside eboot.bin
 constexpr char kExecutable[] = "/app0/eboot.bin";
+// The game's video settings, and the mark of a start that is trying a render scale above 1.
+constexpr char kVideoSettings[] = "/app0/nbajam_video.toml";
+constexpr char kScaleMark[] = "/data/openjam/scale.try";
+constexpr unsigned kScaleProvedSeconds = 60;
 // Where the program's own code is loaded (its ELF addresses plus 0x400000).
 constexpr uint64_t kCodeStart = 0x400000;
 constexpr uint64_t kCodeEnd = 0x400000 + 0x6000000;
@@ -81,6 +87,25 @@ void on_fatal(int signal_number, siginfo_t* info, void* context) {
     say(line);
   }
   say_stack(reinterpret_cast<const uint64_t*>(uc->uc_mcontext.mc_rsp));
+  // The crash in a console library (30-dic): the real chain of callers, by frame pointer, and where
+  // some of its functions live, to tell which one it was.
+  const auto rsp = static_cast<uint64_t>(uc->uc_mcontext.mc_rsp);
+  auto rbp = static_cast<uint64_t>(uc->uc_mcontext.mc_rbp);
+  for (int depth = 0; depth < 24 && rbp >= rsp && rbp - rsp < 0x100000 && rbp % 8 == 0; ++depth) {
+    const auto* frame = reinterpret_cast<const uint64_t*>(rbp);
+    snprintf(line, sizeof(line), "boot: frame %d 0x%llx\n", depth,
+             static_cast<unsigned long long>(frame[1]));
+    say(line);
+    if (frame[0] <= rbp) break;
+    rbp = frame[0];
+  }
+  snprintf(line, sizeof(line),
+           "boot: libs create %p lock %p cond_wait %p getspecific %p once %p memcpy %p malloc %p\n",
+           reinterpret_cast<void*>(&pthread_create), reinterpret_cast<void*>(&pthread_mutex_lock),
+           reinterpret_cast<void*>(&pthread_cond_wait), reinterpret_cast<void*>(&pthread_getspecific),
+           reinterpret_cast<void*>(&pthread_once), reinterpret_cast<void*>(&memcpy),
+           reinterpret_cast<void*>(&malloc));
+  say(line);
 }
 
 void on_terminate() {
@@ -107,10 +132,80 @@ void* heartbeat(void*) {
     if (seconds <= 6) {
       sceSystemServiceHideSplashScreen();
     }
+    if (seconds == kScaleProvedSeconds) {
+      unlink(kScaleMark);  // the game has been running with this scale
+    }
     if (seconds >= 14400) {
       return nullptr;
     }
   }
+}
+
+// Writes a lowered scale into the video settings, keeping the other lines: the next starts use
+// it and the Video tab shows it (and can raise it again).
+void save_scale(int scale) {
+  static char kept[4096];
+  size_t length = 0;
+  if (FILE* file = fopen(kVideoSettings, "r")) {
+    char line[128];
+    while (fgets(line, sizeof(line), file)) {
+      const size_t size = strlen(line);
+      if (strncmp(line, "resolution_scale", 16) != 0 &&
+          strncmp(line, "draw_resolution_scale", 21) != 0 && length + size < sizeof(kept)) {
+        memcpy(kept + length, line, size);
+        length += size;
+      }
+    }
+    fclose(file);
+  }
+  if (FILE* file = fopen(kVideoSettings, "w")) {
+    fprintf(file,
+            "resolution_scale = %d\ndraw_resolution_scale_x = %d\ndraw_resolution_scale_y = %d\n",
+            scale, scale, scale);
+    fwrite(kept, 1, length, file);
+    fclose(file);
+  } else {
+    say("boot: the lowered render scale could not be saved\n");
+  }
+}
+
+// The Video tab's "sharpness" (1 to 3; 3 draws at 4K, and is the start without a file). The
+// engine takes it only at start, so it goes on the command line. A start that died with one
+// (its memory grows with the square of the scale) leaves the mark: this one goes a step down
+// and keeps it.
+int render_scale() {
+  int scale = 3;
+  if (FILE* file = fopen(kVideoSettings, "r")) {
+    char line[128];
+    while (fgets(line, sizeof(line), file)) {
+      int value = 0;
+      if (sscanf(line, "resolution_scale = %d", &value) == 1 && value >= 1 && value <= 3) {
+        scale = value;
+      }
+    }
+    fclose(file);
+  }
+  const int left = open(kScaleMark, O_RDONLY);
+  if (left >= 0) {
+    char tried = 0;
+    if (read(left, &tried, 1) == 1 && tried >= '2' && tried <= '3' && scale >= tried - '0') {
+      scale = tried - '0' - 1;
+      save_scale(scale);
+      say("boot: the last start did not last with its render scale: one step down\n");
+    }
+    close(left);
+    unlink(kScaleMark);
+  }
+  if (scale > 1) {
+    const int mark = open(kScaleMark, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (mark >= 0) {
+      const char digit = static_cast<char>('0' + scale);
+      (void)!write(mark, &digit, 1);
+      fsync(mark);
+      close(mark);
+    }
+  }
+  return scale;
 }
 
 void set_identity() {
@@ -134,6 +229,7 @@ void set_identity() {
 // Before every other constructor, so that a failure among them is in the log too.
 __attribute__((constructor(101))) void open_log() {
   mkdir(kFolder, 0777);
+  (void)rename(kLog, kPreviousLog);
   const int log = open(kLog, O_WRONLY | O_CREAT | O_TRUNC | O_APPEND, 0666);
   if (log >= 0) {
     g_log = log;
@@ -168,6 +264,9 @@ int __real___cxa_atexit(void (*destructor)(void*), void* object, void* module);
 // the system to close the app instead, and wait for it to do so.
 [[noreturn]] static void close_app(int status) {
   fflush(nullptr);
+  if (status == 0) {
+    unlink(kScaleMark);  // closed on purpose: the render scale did not fail
+  }
   char line[64];
   const int asked = sceSystemServiceLoadExec("exit", nullptr);
   snprintf(line, sizeof(line), "boot: close asked, 0x%08x\n", static_cast<unsigned>(asked));
@@ -195,16 +294,8 @@ void __wrap_exit(int status) {
   close_app(status);
 }
 
-// A destructor outside the program's code crashed the exit (28-dic): who registers it.
+// The exit goes through close_app, so destructors are only passed on.
 int __wrap___cxa_atexit(void (*destructor)(void*), void* object, void* module) {
-  const auto address = reinterpret_cast<uint64_t>(destructor);
-  if (address < kCodeStart || address >= kCodeEnd) {
-    char line[80];
-    snprintf(line, sizeof(line), "boot: destructor at 0x%llx registered\n",
-             static_cast<unsigned long long>(address));
-    say(line);
-    say_stack(static_cast<const uint64_t*>(__builtin_frame_address(0)));
-  }
   return __real___cxa_atexit(destructor, object, module);
 }
 
@@ -339,7 +430,7 @@ int __wrap_main(int argc, char** argv) {
   // game leaves the type of its texture fetch constants unset (both as in elripalda's PS5 port).
   static char sparse[] = "--gpu.vulkan.sparse_shared_memory=false";
   static char fetch[] = "--gpu.xenos.allow_invalid_fetch_constants=true";
-  static char* arguments[20];
+  static char* arguments[24];
   int count = 0;
   for (; count < argc && count < 14; ++count) {
     arguments[count] = argv[count];
@@ -351,6 +442,15 @@ int __wrap_main(int argc, char** argv) {
   arguments[count++] = flush;
   arguments[count++] = sparse;
   arguments[count++] = fetch;
+  static char scale_x[] = "--gpu.resolution_scale_x=0";
+  static char scale_y[] = "--gpu.resolution_scale_y=0";
+  const int scale = render_scale();
+  scale_x[sizeof(scale_x) - 2] = scale_y[sizeof(scale_y) - 2] = static_cast<char>('0' + scale);
+  arguments[count++] = scale_x;
+  arguments[count++] = scale_y;
+  char scale_line[48];
+  snprintf(scale_line, sizeof(scale_line), "boot: render scale %d\n", scale);
+  say(scale_line);
   static char root[512] = "--game_data_root=";
   const size_t prefix = strlen(root);
   const int chosen = open("/data/openjam/mod.txt", O_RDONLY);
@@ -469,6 +569,7 @@ int __wrap_pipe(int ends[2]) {
 // its own way to restart the app; the folder chosen is kept on the console and read back at start.
 extern "C" int __wrap_execv(const char*, char* const argv[]) {
   static const char kRoot[] = "--game_data_root=";
+  unlink(kScaleMark);  // a restart asked from the game
   // The console gives no command line, so the folder may well be the first one.
   for (int i = 0; argv && argv[i]; ++i) {
     if (strncmp(argv[i], kRoot, sizeof(kRoot) - 1) != 0) {

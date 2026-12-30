@@ -32,6 +32,14 @@ edit("include/rex/string/numeric.h", "#if REX_PLATFORM_MAC\n", f"#if REX_PLATFOR
 edit("include/rex/ppc/vec128.h", "#if REX_PLATFORM_MAC\n", f"#if REX_PLATFORM_MAC || {PS5}\n",
      count=0)
 
+# The driver reports sparse buffers, which the console does not bind (see the shared memory): the
+# buffer of a render scale above 1 is one plain allocation too.
+edit("src/gpu/xenos/vulkan/texture_cache.cpp",
+     "  if (vulkan_device->GetProperties().sparseResidencyBuffer &&\n"
+     "      dfn.vkCreateBuffer(device, &buffer_create_info, nullptr, &scaled_resolve_buffer_) ==\n",
+     f"  if (!{PS5} && vulkan_device->GetProperties().sparseResidencyBuffer &&\n"
+     "      dfn.vkCreateBuffer(device, &buffer_create_info, nullptr, &scaled_resolve_buffer_) ==\n")
+
 # No RenderDoc on the console.
 for name in ("src/gpu/xenos/host/renderdoc_api.h", "src/gpu/xenos/host/renderdoc_api.cpp"):
     text = (ROOT / name).read_text(encoding="utf-8")

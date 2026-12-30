@@ -8,12 +8,13 @@ Tried on one console with firmware 11.60.
 - [Install it](docs/INSTALL.md)
 - [Build it](docs/BUILDING.md)
 
-## Status (28 December 2026)
+## Status (30 December 2026)
 
 | Feature | Status |
 |---|---|
 | Game starts and shows picture, at normal speed | Works |
-| Sound | Works |
+| Sound, including 5.1 surround | Works |
+| Voice chat with the DualSense microphone (R3 mutes it) | Microphone works; not yet tried in a match |
 | DualSense controller | Works |
 | PlayStation buttons in menus and online panels (needs `tools/prepare_ps5.py`; copying by hand shows Xbox buttons) | Works |
 | App background art | Works |
@@ -22,6 +23,7 @@ Tried on one console with firmware 11.60.
 | Mods found from the `mods` folder, with no `mods.list` | Works |
 | Picking a team in the Legends mod (needs `tools/prepare_ps5.py`) | Works |
 | Quit from the game menu, including while online | Works |
+| 4K picture (3840x2160). Uses more than 4.5 GB of memory | Works |
 
 ### Not tested yet
 
@@ -33,8 +35,6 @@ Tried on one console with firmware 11.60.
 
 ### Not available
 
-- Voice chat: the console microphone is not captured.
-- 4K output (the picture is rendered at 720p).
 - On-screen keyboard or sign-in screen.
 - Server names: the server must be given as a numeric IP address.
 - An automatic installer.
@@ -45,7 +45,7 @@ The app writes a short log to `/data/openjam/boot.log`. Keep that file if someth
 
 | Folder | Contents |
 |---|---|
-| `port/` | Start-up code, console compatibility headers, SDL3 audio and controller drivers, patches and build scripts |
+| `port/` | Start-up code, console compatibility headers, SDL3 audio, microphone and controller drivers, patches and build scripts |
 | `tools/` | PC tools: prepare the app folder from your own game, make PlayStation button art, upload to the console |
 | `docs/` | Install and build instructions |
 

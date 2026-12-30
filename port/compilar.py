@@ -110,7 +110,13 @@ def build(item):
     cmd = ["sh", str(ROOT / "tooling/prospero-clang18"), *translate(source, args),
            "-c", source_path, "-o", str(out)]
     record = out.with_suffix(".cmd")
-    if (out.exists() and out.stat().st_mtime > os.path.getmtime(source_path)
+    changed = os.path.getmtime(source_path)
+    if source.startswith(f"{GAME}/src/"):
+        # A game header that changes a structure has to rebuild every file that may include it: an old
+        # object next to new ones corrupts memory (30-dic, the voice screen closed the game).
+        headers = [*pathlib.Path(GAME, "src").glob("*.h"), *OVERLAY.glob("*.h")]
+        changed = max([changed, *(h.stat().st_mtime for h in headers)])
+    if (out.exists() and out.stat().st_mtime > changed
             and record.exists() and record.read_text() == shlex.join(cmd)):
         return source_path, 0, ""
     run = subprocess.run(cmd, capture_output=True, text=True, env=ENV, cwd="/tmp")
