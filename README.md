@@ -1,5 +1,7 @@
 # OpenJam Online for PS5 (homebrew)
 
+**English** | [Español](README.es.md)
+
 **NBA JAM: On Fire Edition running natively on a jailbroken PS5, with online play.**
 
 A port of [OpenJam Online](https://github.com/GTTeancum/OpenJam) 3.0. It is not an emulator: the game code
