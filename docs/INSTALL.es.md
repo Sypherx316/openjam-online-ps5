@@ -36,9 +36,10 @@ baja un paso de resolución.
    *Ves la página del proyecto.*
 2. Pulsa **Releases**, a la derecha.
 3. En **Assets**, descarga `OpenJam-Online-2.0-win64.zip` (no el de `source` ni el de `linux`).
-4. Crea la carpeta `C:\Games\NBA JAM`.
-5. Haz clic derecho en el ZIP, elige **Extraer todo** y selecciona esa carpeta.
-   *Dentro ves `NBA JAM Mod Manager Online.exe`.*
+4. Haz clic derecho en el ZIP, elige **Extraer todo** y selecciona `C:\Games`.
+   *Aparece la carpeta `C:\Games\OpenJam-Online-2.0-win64`.*
+5. Cambia el nombre de esa carpeta a `NBA JAM`.
+   *Dentro de `C:\Games\NBA JAM` ves `NBA JAM Mod Manager Online.exe`.*
 6. Copia tu archivo del juego junto a `NBA JAM Mod Manager Online.exe`.
 7. Haz doble clic en `NBA JAM Mod Manager Online.exe`. Si Windows dice que protegió tu PC, pulsa
    **Más información** y luego **Ejecutar de todas formas**.
@@ -117,7 +118,7 @@ Los menús muestran botones de Xbox y la elección de equipo queda bloqueada en 
 1. Abre `C:\Games\NBA JAM` y copia **dentro de `PPSA99101`**:
    - la carpeta `data`
    - la carpeta `metadata`
-   - la carpeta `ui`
+   - la carpeta `ui`, si tu carpeta del juego la tiene
    - el archivo `default.xex`
    - el archivo `options.viv`
    - el archivo `ArcadeInfo.xml`

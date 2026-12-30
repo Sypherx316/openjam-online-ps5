@@ -36,9 +36,10 @@ steps the resolution down.
    *You see the project page.*
 2. Press **Releases**, on the right side.
 3. Under **Assets**, download `OpenJam-Online-2.0-win64.zip` (not the `source` one, not the `linux` one).
-4. Create the folder `C:\Games\NBA JAM`.
-5. Right-click the ZIP, choose **Extract All** and pick that folder.
-   *Inside you see `NBA JAM Mod Manager Online.exe`.*
+4. Right-click the ZIP, choose **Extract All** and pick `C:\Games`.
+   *You get the folder `C:\Games\OpenJam-Online-2.0-win64`.*
+5. Rename that folder to `NBA JAM`.
+   *Inside `C:\Games\NBA JAM` you see `NBA JAM Mod Manager Online.exe`.*
 6. Copy your game file next to `NBA JAM Mod Manager Online.exe`.
 7. Double-click `NBA JAM Mod Manager Online.exe`. If Windows says it protected your PC, press **More info**, then
    **Run anyway**.
@@ -117,7 +118,7 @@ The menus show Xbox buttons, and team selection stays locked in the Legends mod.
 1. Open `C:\Games\NBA JAM` and copy **into `PPSA99101`**:
    - folder `data`
    - folder `metadata`
-   - folder `ui`
+   - folder `ui`, if your game folder has one
    - file `default.xex`
    - file `options.viv`
    - file `ArcadeInfo.xml`

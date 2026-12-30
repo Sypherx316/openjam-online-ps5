@@ -5,7 +5,7 @@ usage: py prepare_ps5.py <app folder> <game folder> <output folder> [--no-mods]
 Needs Python 3 and Pillow (py -m pip install pillow).
 
 <app folder>    PPSA99101 as downloaded (eboot.bin, sce_sys, sce_module)
-<game folder>   your PC install of OpenJam Online 3.0, with your own game and any mods
+<game folder>   your PC install of OpenJam Online, with your own game and any mods
 <output folder> a new folder; upload it to /data/homebrew on the console
 
 Nothing in the app or game folders is changed. The result holds game files: do not share it.
