@@ -1,45 +1,111 @@
 # OpenJam Online for PS5 (homebrew)
 
-A test port of [OpenJam Online](https://github.com/GTTeancum/OpenJam) 3.0 to jailbroken PS5 consoles.
-Tried on one console with firmware 11.60.
+**NBA JAM: On Fire Edition running natively on a jailbroken PS5, with online play.**
+
+A test port of [OpenJam Online](https://github.com/GTTeancum/OpenJam) 3.0. It is not an emulator: the game code
+is recompiled for the console. Tried on one console with firmware 11.60.
 
 **No game files and no mods are included.** You need your own copy of the game.
 
 - [Install it](docs/INSTALL.md)
 - [Build it](docs/BUILDING.md)
 
-## Status (30 December 2026)
+## Highlights
+
+- **4K** (3840x2160), rendered at 3x.
+- **5.1 surround** sound.
+- **Voice chat** with the DualSense microphone, muted with R3.
+- **Online play** on SERVER OPENJAM: accounts, friends, invitations, rooms and chat.
+- **Community mods**, chosen inside the game.
+- **PlayStation buttons** on screen.
+
+## What you can do
+
+"Confirmed" means it has been seen working on the console. "Included" means it is in the build but has not been
+fully tried on a PS5.
+
+### Picture, sound and controllers
 
 | Feature | Status |
 |---|---|
-| Game starts and shows picture, at normal speed | Works |
-| Sound, including 5.1 surround | Works |
-| Voice chat with the DualSense microphone (R3 mutes it) | Microphone works; not yet tried in a match |
-| DualSense controller | Works |
-| PlayStation buttons in menus and online panels (needs `tools/prepare_ps5.py`; copying by hand shows Xbox buttons) | Works |
-| App background art | Works |
-| Sign in to SERVER OPENJAM, chat | Works |
-| Mod chooser (Y on the main menu), modded players in Choose Teams | Works |
-| Mods found from the `mods` folder, with no `mods.list` | Works |
-| Picking a team in the Legends mod (needs `tools/prepare_ps5.py`) | Works |
-| Quit from the game menu, including while online | Works |
-| 4K picture (3840x2160). Uses more than 4.5 GB of memory | Works |
+| Game starts and runs at normal speed | Confirmed |
+| 4K picture. Uses more than 4.5 GB of memory; steps down if a start does not last a minute | Confirmed |
+| 5.1 surround, with stereo fallback | Confirmed in the console log; not yet checked by ear |
+| DualSense controller | Confirmed |
+| Up to four controllers on one console, two while online | Included |
+| PlayStation buttons in menus and online panels (needs `tools/prepare_ps5.py`) | Confirmed |
+| App icon and background art | Confirmed |
+| Quit from the game menu, including while online | Confirmed |
 
-### Not tested yet
+### Online
 
-- A full online match between a PS5 and another player.
-- Friends list and invitations.
-- Saved games and progress after closing and reopening, including one save per mod.
-- The game's own typefaces in the chat and mod list.
-- Long play sessions. Sound has been heard getting worse after a long time in the menu; cause unknown.
+| Feature | Status |
+|---|---|
+| Sign in to SERVER OPENJAM | Confirmed |
+| Text chat | Confirmed |
+| Voice chat with the DualSense microphone or a headset | Microphone confirmed; not yet tried in a match |
+| On-screen keyboard to type with the controller | Included |
+| Friends list, friend requests and match invitations | Included |
+| Rooms of up to 8 players, with a private (invite only) option | Included |
+| See which game each player is on (base game or which mod) | Included |
+| Full online match, PS5 against another player | Included |
+| Online Arena, Road Trip co-op (experimental) and leaderboards | Included |
+| Switch user from the friends panel, without editing files | Included |
+| One device per account: asks before taking over a session | Included |
 
-### Not available
+### Mods, saves and extras
 
-- On-screen keyboard or sign-in screen.
-- Server names: the server must be given as a numeric IP address.
-- An automatic installer.
+| Feature | Status |
+|---|---|
+| Mod chooser on the main menu; the game restarts with the mod | Confirmed |
+| Mods found from the `mods` folder, with no `mods.list` | Confirmed |
+| Modded players in Choose Teams | Confirmed |
+| Team selection in the Legends mod (needs `tools/prepare_ps5.py`) | Confirmed |
+| A separate save for the base game and each mod | Included |
+| Progress synced with your online account | Included |
+| Achievement list from the trophy icon on the main menu | Included |
 
-The app writes a short log to `/data/openjam/boot.log`. Keep that file if something fails.
+## Controls
+
+| Where | Button | Does |
+|---|---|---|
+| Main menu | Triangle | Opens the mod list |
+| Main menu | Square | Opens the friends panel |
+| Online | R1 + Square | Opens the friends panel, or answers an invitation |
+| Online | R3 | Mutes and unmutes your microphone |
+| On-screen keyboard | D-pad / Cross | Move / type |
+| On-screen keyboard | Square / Triangle | Delete / space |
+| On-screen keyboard | Options / Circle | Send / go back |
+
+Everyone in a match must use the same mod, or none.
+
+## What is new (30 December 2026)
+
+- 4K rendering.
+- 5.1 surround output.
+- Voice chat with the DualSense microphone, muted with R3.
+- The game or mod each player is using is shown next to their name.
+- The temporary audio meter used during testing was removed.
+
+## Earlier PS5 work
+
+- Start-up, file paths and memory handling adapted to the console.
+- Game clock fixed (the game ran far too fast).
+- New audio output (choppy sound fixed).
+- DualSense support, up to four controllers.
+- Network sockets set up the way the console allows.
+- Each console gets its own online identity.
+- Clean exit to the console menu.
+- Mod switching restarts the app through the system, and each mod keeps its own save folder.
+
+## Known limits
+
+- A full online match and long play sessions have not been tried. Sound has been heard getting worse after a long
+  time in the menu; cause unknown.
+- Closing the game from the PS button within a minute of starting can lower the render scale on the next start.
+- The server must be given as a numeric IP address.
+- There is no automatic installer.
+- The app writes a short log to `/data/openjam/boot.log`. Keep that file if something fails.
 
 ## What is in this repository
 
@@ -50,17 +116,6 @@ The app writes a short log to `/data/openjam/boot.log`. Keep that file if someth
 | `docs/` | Install and build instructions |
 
 No executable is published here.
-
-## What was changed for the PS5
-
-- Start-up, file paths and memory handling.
-- Game clock (the game ran far too fast).
-- New audio output (choppy sound fixed).
-- DualSense support.
-- Network sockets set up the way the console allows.
-- Each console gets its own online identity.
-- Clean exit to the console menu.
-- Mod switching restarts the app through the system, and each mod keeps its own save folder.
 
 ## Credits
 
