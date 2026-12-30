@@ -117,7 +117,7 @@ Everyone in a match must use the same mod, or none.
 | `tools/` | PC tools: prepare the app folder from your own game, make PlayStation button art, upload to the console |
 | `docs/` | Install and build instructions |
 
-No executable is published here.
+The ready-to-use app is [release/NbaJam-online-Ps5.zip](release/NbaJam-online-Ps5.zip). It has no game files and no mods.
 
 ## Credits
 

@@ -117,7 +117,7 @@ Todos en una partida deben usar el mismo mod, o ninguno.
 | `tools/` | Herramientas para PC: preparar la carpeta con tu propio juego, crear los botones de PlayStation y subir a la consola |
 | `docs/` | Instrucciones de instalación y compilación |
 
-Aquí no se publica ningún ejecutable.
+La app lista para usar es [release/NbaJam-online-Ps5.zip](release/NbaJam-online-Ps5.zip). No lleva archivos del juego ni mods.
 
 ## Créditos
 

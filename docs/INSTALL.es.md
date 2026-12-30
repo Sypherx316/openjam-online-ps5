@@ -24,7 +24,7 @@ No se incluyen archivos del juego ni mods.
 | Una PS5 que ya ejecute homebrew | Con ShadowMountPlus y PS5 Web File Manager funcionando. Esta guía no explica cómo hacer el jailbreak. Solo se ha probado el firmware 11.60. |
 | Una PC con Windows 10 u 11 | En la misma red de casa, con unos 15 GB libres. |
 | Tu archivo del juego | El que se nombra arriba. |
-| `NbaJam-online-Ps5.zip` | La app de PS5. No está publicada en GitHub. |
+| `NbaJam-online-Ps5.zip` | La app de PS5. Está en la carpeta `release` de este repositorio. |
 | Python 3 con Pillow | Solo para la forma automática del paso 3 (botones de PlayStation y equipos de Legends). |
 
 En 4K el juego usa más de 4,5 GB de la memoria de la consola. Si un arranque en 4K no dura un minuto, el siguiente
