@@ -113,7 +113,7 @@ def build(item):
     changed = os.path.getmtime(source_path)
     if source.startswith(f"{GAME}/src/"):
         # A game header that changes a structure has to rebuild every file that may include it: an old
-        # object next to new ones corrupts memory (30-dic, the voice screen closed the game).
+        # object next to new ones corrupts memory (30 Dec, the voice screen closed the game).
         headers = [*pathlib.Path(GAME, "src").glob("*.h"), *OVERLAY.glob("*.h")]
         changed = max([changed, *(h.stat().st_mtime for h in headers)])
     if (out.exists() and out.stat().st_mtime > changed

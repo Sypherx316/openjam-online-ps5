@@ -1,6 +1,6 @@
 """Put the PlayStation button pictures inside the menu archives themselves.
 
-The replacements in dlc_textures came out empty on the console (photo, 28-dic), so each Xbox picture
+The replacements in dlc_textures came out empty on the console (photo, 28 Dec), so each Xbox picture
 is pointed at a copy of the game's own PlayStation one: its compressed data is appended to the
 archive and the table record is rewritten. The result is game art and is not to be shared.
 

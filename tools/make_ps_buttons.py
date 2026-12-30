@@ -111,7 +111,7 @@ def distance(one, two):
 def button(glyph, original):
     """The PlayStation glyph, filling the room the Xbox one filled, as a 128x128 picture.
 
-    128 wide because narrower replacements come out as noise on the console (PS5 photo, 28-dic):
+    128 wide because narrower replacements come out as noise on the console (PS5 photo, 28 Dec):
     their rows are shorter than the 32 blocks a linear texture is read in.
     """
     def visible(image):

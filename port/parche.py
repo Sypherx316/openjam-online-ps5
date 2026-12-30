@@ -463,7 +463,7 @@ edit(GUEST_MEMORY, "  mapping_base_ = 0;\n  for (size_t n = 32; n < 64; n++) {\n
      "  mapping_base_ = 0;\n"
      "#if REX_PLATFORM_PS5\n"
      "  // A fixed map replaces whatever is there, so the range is reserved first. The console\n"
-     "  // accepts this hint with a 2 MB alignment (probe, 28-dic); 4 GB alignment it refuses.\n"
+     "  // accepts this hint with a 2 MB alignment (probe, 28 Dec); 4 GB alignment it refuses.\n"
      "  void* reserved = nullptr;\n"
      "  if (ps5_vrange_reserve(mapping_size, reinterpret_cast<void*>(uintptr_t{0x1000000000}), 0x200000,\n"
      "                         &reserved) == 0 &&\n"
@@ -493,7 +493,7 @@ edit("src/base/threading_posix.cpp", "    if (pthread_attr_setstacksize(&attr, p
      "    if (pthread_attr_setstacksize(&attr, params.stack_size) != 0) {\n")
 
 # ---- The clock: the ticks are nanoseconds, so the frequency is 1e9. The engine takes it from
-# clock_getres, which on the console is not 1 ns, and the game ran far too fast (28-dic).
+# clock_getres, which on the console is not 1 ns, and the game ran far too fast (28 Dec).
 edit("src/base/clock_posix.cpp", "#else\n  timespec res;\n  int error = clock_getres(CLOCK_MONOTONIC, &res);\n",
      f"#elif {PS5}\n  return 1000000000ull;\n#else\n  timespec res;\n  int error = clock_getres(CLOCK_MONOTONIC, &res);\n")
 
@@ -502,14 +502,14 @@ edit("src/xam/online/online_config.cpp", 'std::ifstream ini("openjam_online.ini"
      f'std::ifstream ini({PS5} ? "/app0/openjam_online.ini" : "openjam_online.ini");')
 
 # ---- Exit: a game thread still running cannot be forced to stop here (the unwinder cannot cross
-# the signal frame, 28-dic), and the app is closing: close it at once.
+# the signal frame, 28 Dec), and the app is closing: close it at once.
 WAIT = "src/kernel/thread_wait.h"
 edit(WAIT, "namespace rex::kernel {\n",
      f"#if {PS5}\nextern \"C\" [[noreturn]] void openjam_ps5_close();\n#endif\n\nnamespace rex::kernel {{\n")
 edit(WAIT, "      thread->ForceStop();\n",
      f"#if {PS5}\n      openjam_ps5_close();\n#else\n      thread->ForceStop();\n#endif\n")
 
-# ---- Crash at an invalid call (28-dic): say who made it (link register, registers, guest stack).
+# ---- Crash at an invalid call (28 Dec): say who made it (link register, registers, guest stack).
 edit("src/ppc/kernel_hook.cpp", "void InvalidFunctionTrap(PPCContext& ctx, u8* /*base*/) {\n",
      "void InvalidFunctionTrap(PPCContext& ctx, u8* base) {\n"
      f"#if {PS5}\n"

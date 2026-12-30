@@ -29,7 +29,7 @@ edit("friends.cpp", '      Text(dl, fit, NbaTextFont(), 11, right - 94, 25, kQui
 """)
 
 # The console gives no /proc command line: without this each mod saved into the base game's folder
-# (28-dic). boot/ps5_boot.cpp leaves the chosen folder in OPENJAM_ROOT.
+# (28 Dec). boot/ps5_boot.cpp leaves the chosen folder in OPENJAM_ROOT.
 edit("host.cpp", "#else\n  std::ifstream in(\"/proc/self/cmdline\", std::ios::binary);\n",
      "#elif defined(__PROSPERO__)\n  out.push_back(\"/app0/eboot.bin\");\n"
      "  if (const char* root = std::getenv(\"OPENJAM_ROOT\")) {\n"

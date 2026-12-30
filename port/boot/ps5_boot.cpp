@@ -40,7 +40,7 @@ constexpr uint64_t kCodeEnd = 0x400000 + 0x6000000;
 
 int g_log = 2;
 
-// To the file's own descriptor: on the console, writes to 2 did not reach it after dup2 (28-dic).
+// To the file's own descriptor: on the console, writes to 2 did not reach it after dup2 (28 Dec).
 void say(const char* text) {
   (void)!write(g_log, text, strlen(text));
   fsync(g_log);
@@ -87,7 +87,7 @@ void on_fatal(int signal_number, siginfo_t* info, void* context) {
     say(line);
   }
   say_stack(reinterpret_cast<const uint64_t*>(uc->uc_mcontext.mc_rsp));
-  // The crash in a console library (30-dic): the real chain of callers, by frame pointer, and where
+  // The crash in a console library (30 Dec): the real chain of callers, by frame pointer, and where
   // some of its functions live, to tell which one it was.
   const auto rsp = static_cast<uint64_t>(uc->uc_mcontext.mc_rsp);
   auto rbp = static_cast<uint64_t>(uc->uc_mcontext.mc_rbp);
@@ -300,14 +300,14 @@ int __wrap___cxa_atexit(void (*destructor)(void*), void* object, void* module) {
 }
 
 // Nothing is destroyed when a thread ends: running the SDK's list of thread_local destructors
-// jumped to a broken record (28-dic). Skipped to get the start further; each ended thread leaks
+// jumped to a broken record (28 Dec). Skipped to get the start further; each ended thread leaks
 // its thread_local objects until the cause is fixed.
 int __wrap___cxa_thread_atexit(void (*)(void*), void*, void*) { return 0; }
 
-// The console has no pathconf, and std::filesystem::current_path calls it (28-dic).
+// The console has no pathconf, and std::filesystem::current_path calls it (28 Dec).
 long __wrap_pathconf(const char*, int) { return 1024; }
 
-// Nor these (all the C functions the console leaves empty, listed 28-dic).
+// Nor these (all the C functions the console leaves empty, listed 28 Dec).
 int __wrap_isatty(int) { return 0; }
 int __wrap_fork() {
   errno = ENOSYS;
@@ -475,7 +475,7 @@ int __wrap_main(int argc, char** argv) {
   close_app(status);
 }
 
-// The console ends the process inside the real getcwd (probe, 28-dic).
+// The console ends the process inside the real getcwd (probe, 28 Dec).
 char* __wrap_getcwd(char* buffer, size_t size) {
   if (!buffer) {
     return strdup(kTitle);
@@ -504,14 +504,14 @@ ssize_t __wrap_readlink(const char* path, char* buffer, size_t size) {
 }  // extern "C"
 
 // The engine prepares each game socket with a pipe that wakes its waits, and the game's socket was
-// closed right after being made (28-dic): say what fails, and stand in for a refused pipe.
+// closed right after being made (28 Dec): say what fails, and stand in for a refused pipe.
 extern "C" {
 int __real_pipe(int[2]);
 int __real_fcntl(int, int, ...);
 
 int __wrap_fcntl(int fd, int command, long argument) {
   const int result = __real_fcntl(fd, command, argument);
-  // The console refuses (EACCES) to change a socket's blocking mode this way (28-dic): it has its
+  // The console refuses (EACCES) to change a socket's blocking mode this way (28 Dec): it has its
   // own socket option for it, with ioctl as the other way.
   // Close-on-exec is refused for a pipe (EINVAL), and the engine gives the socket up over it; no
   // program is ever run from here, so there is nothing for it to do.

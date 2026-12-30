@@ -1,4 +1,4 @@
-// Fiber switching for the PS5, whose makecontext/swapcontext answer EINVAL (probe, 28-dic).
+// Fiber switching for the PS5, whose makecontext/swapcontext answer EINVAL (probe, 28 Dec).
 // x86-64 System V: a switch keeps the callee-saved registers, MXCSR and the x87 control word on
 // the stack being left, and swaps stack pointers. Signal masks are not touched.
 #pragma once

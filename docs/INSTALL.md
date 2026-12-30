@@ -10,7 +10,7 @@ B3B890C25C6BBFA71CF19CEC1A037410A2265FEC58
 **You cannot just copy the game to your PS5 and play it like a disc.** The Xbox Live Arcade game is one packed
 file. First you have to unpack it into folders and files on a Windows PC.
 
-OpenJam Online for PS5 is a homebrew test version. No game files or mods are included.
+OpenJam Online for PS5 is a homebrew port. No game files or mods are included.
 
 GitHub: https://github.com/Sypherx316/OpenJam-Online
 
@@ -37,7 +37,7 @@ GitHub: https://github.com/Sypherx316/OpenJam-Online
 7. Double-click `NBA JAM Mod Manager Online.exe`. If Windows says it protected your PC, press **More info**, then
    **Run anyway**.
    *The window opens and finds your game.*
-8. Press **Unpack it** (**Desempaquetar** on a Spanish Windows) and wait about a minute.
+8. Press **Unpack it** and wait about a minute.
    *The folder now has a `data` folder and a `default.xex` file.*
 
 ### Mods (optional)

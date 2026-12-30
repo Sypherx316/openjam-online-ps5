@@ -130,7 +130,7 @@ static bool PS5AUDIO_OpenDevice(SDL_AudioDevice *device)
     device->spec.channels = 8;
     device->spec.freq = 48000;
     // The smallest block the port takes (256 to 2048, in steps of 256), which is also the engine's
-    // own frame: asked for 1024, it had only half of them and the rest was silence (28-dic).
+    // own frame: asked for 1024, it had only half of them and the rest was silence (28 Dec).
     device->sample_frames = 256;
     SDL_UpdatedAudioDeviceFormat(device);
 
@@ -143,7 +143,7 @@ static bool PS5AUDIO_OpenDevice(SDL_AudioDevice *device)
         device->hidden->handle = sceAudioOutOpen(0xFF, 0, 0, (unsigned)device->sample_frames, 48000,
                                                  PS5_OUT_S16_STEREO);
     }
-    // Bring-up: the start stops where the sound begins (28-dic).
+    // Bring-up: the start stops where the sound begins (28 Dec).
     fprintf(stderr, "boot: audio open 0x%08x, %d frames, %d channels\n", (unsigned)device->hidden->handle,
             device->sample_frames, device->spec.channels);
     if (device->hidden->handle <= 0) {
