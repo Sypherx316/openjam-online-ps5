@@ -4,7 +4,7 @@
 
 **NBA JAM: On Fire Edition running natively on a jailbroken PS5, with online play.**
 
-A port of [OpenJam Online](https://github.com/GTTeancum/OpenJam) 3.0. It is not an emulator: the game code
+A port of [OpenJam Online](https://github.com/Sypherx316/OpenJam-Online). It is not an emulator: the game code
 is recompiled for the console. Tried on one console with firmware 11.60.
 
 **No game files and no mods are included.** You need your own copy of the game.
