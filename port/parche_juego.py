@@ -240,6 +240,65 @@ swap("accounts.cpp", "    fs::remove(base / dir, ec);\n", "    if (rmdir((base /
 swap("accounts.cpp", "if (fs::is_empty(dir, busy) && !busy) fs::remove(dir, busy);",
      "if (fs::is_empty(dir, busy) && !busy) rmdir(dir.c_str());")
 
+# ---- Three account details (31 Dec), PS5 only ----
+# 1) A refused key or "Play offline" left no sync at all, so changing user always said the progress
+# could not be uploaded. The state of the last sync is still read, and compared with what is here.
+S = "save_sync.cpp"
+swap(S, "Sync* g_sync = nullptr;  // never destroyed: the watcher may outlive main\n",
+     "Sync* g_sync = nullptr;  // never destroyed: the watcher may outlive main\n"
+     "Sync* g_unsynced = nullptr;  // it could not start: only to tell whether anything is waiting\n")
+swap(S, "  const Reply r = Call(s, \"estado\", UnlockField(s, mine));\n",
+     "  if (g_rejected || g_elsewhere) return false;  // no more tries with a refused key\n"
+     "  const Reply r = Call(s, \"estado\", UnlockField(s, mine));\n")
+swap(S, "  if (g_elsewhere) return;\n  std::string user, password;\n", "  std::string user, password;\n")
+swap(S, "    delete s;  // next launch tries again\n", "    g_unsynced = s;  // next launch tries again\n")
+swap(S, "  Sync* s = g_sync;\n  if (!s) return false;\n",
+     "  Sync* s = g_sync;\n"
+     "  if (!s) {\n"
+     "    if (!g_unsynced) return false;\n"
+     "    const Progress waiting = ReadProgress(*g_unsynced);\n"
+     "    return !waiting.found() || waiting.hash == g_unsynced->hash;\n"
+     "  }\n")
+
+# 2) Asked for the password before the game starts, one press of circle plays offline (it took three:
+# to the name, to the list, out). Reached from the list, one press goes back to it.
+swap(A, "  void AskPassword(const std::string& user) {\n",
+     "  void AskPassword(const std::string& user) {\n"
+     "    renewing_ = true;\n"
+     "    from_list_ = screen_ == Screen::kList;\n")
+swap(A, "  void Close() {\n", "  void Close() {\n    renewing_ = false;\n")
+swap(A, "  void Leave() {\n    message_.clear();\n    typed_.clear();\n",
+     "  void Leave() {\n"
+     "    message_.clear();\n"
+     "    typed_.clear();\n"
+     "    if (screen_ == Screen::kPassword && renewing_) {\n"
+     "      renewing_ = false;\n"
+     "      if (from_list_) {\n"
+     "        Show(Screen::kList);\n"
+     "      } else {\n"
+     "        Close();\n"
+     "      }\n"
+     "      return;\n"
+     "    }\n")
+swap(A, "  bool draining_ = false, caps_ = false;\n",
+     "  bool draining_ = false, caps_ = false, renewing_ = false, from_list_ = false;\n")
+swap(A, r'"\001 type   \003 delete   \004 caps   Options: sign in   \002 back"',
+     r'renewing_ && !from_list_ ? "\001 type   \003 delete   \004 caps   Options: sign in   \002 play offline"'
+     "\n                       "
+     r': "\001 type   \003 delete   \004 caps   Options: sign in   \002 back"')
+
+swap(A, "  void Switch() {\n", "  void Switch() {\n    renewing_ = false;\n")
+
+# 3) A refused key is not sent again and again (the server locks the address after 30). The engine's
+# own sign in is limited in parche.py.
+swap("friends.cpp", "    if (token.empty()) {\n      const int code = Post(\"/amigos\"",
+     "    if (token.empty() && NbaAccountRejected()) {\n"
+     "      SetProblem(\"Saved key not accepted: switch user.\");\n"
+     "      pause = seconds(2);\n"
+     "      continue;\n"
+     "    }\n"
+     "    if (token.empty()) {\n      const int code = Post(\"/amigos\"")
+
 OUT.mkdir(parents=True, exist_ok=True)
 for name, text in texts.items():
     out = OUT / name

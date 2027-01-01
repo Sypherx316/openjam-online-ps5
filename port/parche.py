@@ -537,3 +537,11 @@ edit("src/xam/app/xgi_app.cpp", "            g_sessions[session_ptr] = OnlineSes
 edit("src/xam/app/xgi_app.cpp", "          if (it != g_sessions.begin()) g_sessions.erase(--it);\n",
      "          if (it != g_sessions.begin()) g_sessions.erase(--it);\n"
      "          openjam_ps5_online = static_cast<int>(g_sessions.size());\n")
+
+# ---- A refused key: the engine gives up after three tries (the server counts every one) ----
+edit("src/xam/online/live_api.cpp",
+     '  if (!Send("register", "POST", "/players", body, nullptr)) g_registered = false;\n',
+     '  const int code = HttpRequest(cfg.server_host, cfg.api_port, "POST", "/players", body, nullptr);\n'
+     '  REXXAM_INFO("Online register POST /players -> HTTP {}", code);\n'
+     '  static std::atomic<int> refused{0};\n'
+     '  if ((code < 200 || code >= 300) && !(code == 401 && ++refused >= 3)) g_registered = false;\n')

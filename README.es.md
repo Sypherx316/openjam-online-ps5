@@ -81,6 +81,13 @@ compilación, pero no se ha probado del todo en PS5.
 
 Todos en una partida deben usar el mismo mod, o ninguno.
 
+## Novedades (31 de diciembre de 2026)
+
+- Si el servidor rechaza la clave guardada, el juego pide tu contraseña. Confirmado.
+- En esa pregunta, un solo Círculo juega sin conexión. Sin probar todavía en la consola.
+- Al cambiar de usuario, el aviso de progreso sin subir sale solo si hay algo pendiente. Sin probar todavía en la consola.
+- Una clave rechazada ya no se envía una y otra vez. Sin probar todavía en la consola.
+
 ## Novedades (30 de diciembre de 2026)
 
 - Imagen en 4K.
@@ -124,6 +131,8 @@ La app lista para usar es [release/NbaJam-online-Ps5.zip](release/NbaJam-online-
 - [OpenJam](https://github.com/GTTeancum/OpenJam), el port nativo para PC, de GTTeancum. OpenJam Online es su continuación hecha por la comunidad.
 - [ReXGlue](https://github.com/rexglue/rexglue-sdk), el motor sobre el que se construye este port.
 - [PS5_Vulkan](https://github.com/mpereiraesaa/PS5_Vulkan) de mpereiraesaa, las herramientas y el controlador Vulkan usados para compilar.
+- [ps5-native-app-boilerplate](https://github.com/blackbearreloaded/ps5-native-app-boilerplate), de BlackBearReloaded:
+  el `libc.prx` propio que va en la app y las herramientas de empaquetado (GPL-3.0-o posterior).
 - El port para PS5 de elripalda, que mostró los ajustes gráficos que necesita la consola.
 
 ## Licencia

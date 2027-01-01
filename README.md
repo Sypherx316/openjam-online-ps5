@@ -81,6 +81,13 @@ fully tried on a PS5.
 
 Everyone in a match must use the same mod, or none.
 
+## What is new (31 December 2026)
+
+- If the server refuses the saved key, the game asks for your password. Confirmed.
+- At that question, Circle once plays offline. Not yet tried on the console.
+- Changing user warns about progress not uploaded only when something is waiting. Not yet tried on the console.
+- A refused key is no longer sent again and again. Not yet tried on the console.
+
 ## What is new (30 December 2026)
 
 - 4K rendering.
@@ -124,6 +131,8 @@ The ready-to-use app is [release/NbaJam-online-Ps5.zip](release/NbaJam-online-Ps
 - [OpenJam](https://github.com/GTTeancum/OpenJam), the native PC port, by GTTeancum. OpenJam Online is its community continuation.
 - [ReXGlue](https://github.com/rexglue/rexglue-sdk), the runtime this port is built on.
 - [PS5_Vulkan](https://github.com/mpereiraesaa/PS5_Vulkan) by mpereiraesaa, the toolchain and Vulkan driver used to build.
+- [ps5-native-app-boilerplate](https://github.com/blackbearreloaded/ps5-native-app-boilerplate) by BlackBearReloaded:
+  the clean-room `libc.prx` shipped in the app, and the packaging tools (GPL-3.0-or-later).
 - elripalda's PS5 port, which showed the graphics settings the console needs.
 
 ## Licensing
