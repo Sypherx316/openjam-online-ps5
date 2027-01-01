@@ -9,7 +9,8 @@ author's machine, with fixed paths, and they depend on things that are not in th
 - [PS5_Vulkan](https://github.com/mpereiraesaa/PS5_Vulkan) (GPL-3.0), commit `27f6d61`, in
   `/root/ps5gfx/PS5_Vulkan`, built following its own instructions: the scripts use its payload SDK, the RADV
   static library and `build/host/ps5-native-tool`.
-- The OpenJam Online 3.0 sources, **already built for Linux**:
+- The OpenJam Online 3.0 sources ([release/OpenJam-3.0-source.tar.gz](../release/OpenJam-3.0-source.tar.gz)), **already built
+  for Linux**:
   - engine (ReXGlue 0.13.1 plus the OpenJam changes) in `/root/openjam/rexglue-src`, with its `build` folder;
   - port in `/root/openjam/openjam`, with its `build` folder, including the code recompiled from your own copy
     of the game;

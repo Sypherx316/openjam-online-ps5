@@ -137,8 +137,11 @@ The ready-to-use app is [release/NbaJam-online-Ps5.zip](release/NbaJam-online-Ps
 
 ## Licensing
 
-No license has been chosen yet for this repository as a whole. `port/enlazar.sh` follows a GPL-3.0-or-later link
-recipe (see [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)), and the executable it links includes GPL code:
-whoever distributes that executable must also offer its source code.
+The port code and tools in this repository are licensed under [GPL-3.0-or-later](LICENSE).
+
+The executable links GPL code. Its source is this repository, the game and engine sources in
+[release/OpenJam-3.0-source.tar.gz](release/OpenJam-3.0-source.tar.gz), and the public projects listed in Credits
+([docs/BUILDING.md](docs/BUILDING.md)). OpenJam by GTTeancum has no license file of its own; OpenJam Online is
+published with GTTeancum's permission, and this repository's license does not cover GTTeancum's code.
 
 This project is not affiliated with or endorsed by EA, the NBA or Sony.
